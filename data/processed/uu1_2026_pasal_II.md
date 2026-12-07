@@ -1,4 +1,4 @@
-terverifikasi: false
+terverifikasi: true
 <!--
 Pasal II UU 1/2026 tentang Penyesuaian Pidana beserta Penjelasannya, disalin dari lapisan teks OCR
 data/raw/UU Nomor 1 Tahun 2026.pdf (hlm. PDF 3-6 dan 54-55) lalu salah baca OCR diperbaiki.
