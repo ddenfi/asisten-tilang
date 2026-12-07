@@ -34,14 +34,14 @@ Demo 7 deliverable: [notebooks/demo_asisten_tilang.ipynb](notebooks/demo_asisten
 
 | Tahap | Step brief | Status |
 |---|---|---|
-| 1 Persiapan proyek | - | belum |
-| 2 Pahami dataset | Step 1 | PDF sudah dicek manual, script belum |
-| 3 Load dan chunk UU 22/2009 | Step 2 | belum |
-| 4 Dokumen pendukung 2026 | Step 2 | draf CSV ada, 0 terverifikasi |
-| 5 Embedding dan index | Step 2 | belum |
-| 6 Pertanyaan + evidence yang diharapkan | Step 3 | draf 10 soal |
-| 7 Retrieve dan inspeksi evidence | Step 4 | belum |
-| 8 Jawaban grounded | Step 5 | belum |
-| 9 Uji pertanyaan tidak didukung | Step 6 | belum |
-| 10 Uji empat tipe pertanyaan | Bagian 4 brief | belum |
-| 11 Demo deliverables dan repo | Bagian 6 brief | kerangka notebook ada |
+| 1 Persiapan proyek | - | Selesai (key baru OpenRouter/Qdrant: menunggu pemilik) |
+| 2 Pahami dataset | Step 1 | Selesai (`scripts/inspect_pdf.py`, `data/raw/README.md`) |
+| 3 Load dan chunk UU 22/2009 | Step 2 | Selesai (925 chunk) |
+| 4 Dokumen pendukung 2026 | Step 2 | Kode selesai; menunggu verifikasi (`docs/verifikasi_data.md`) |
+| 5 Embedding dan index | Step 2 | Selesai in-memory; Qdrant Cloud menunggu key |
+| 6 Pertanyaan + evidence yang diharapkan | Step 3 | menunggu verifikasi |
+| 7 Retrieve dan inspeksi evidence | Step 4 | Recall@5 4/6, di bawah target (`reports/evaluation/recall_fase1.md`) |
+| 8 Jawaban grounded | Step 5 | kode selesai, menunggu Fase 2 |
+| 9 Uji pertanyaan tidak didukung | Step 6 | kode selesai, menunggu Fase 2 |
+| 10 Uji empat tipe pertanyaan | Bagian 4 brief | Offline jalan; live menunggu Fase 2 |
+| 11 Demo deliverables dan repo | Bagian 6 brief | Notebook terisi tanpa output; menunggu Fase 2 |

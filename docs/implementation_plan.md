@@ -22,24 +22,24 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 
 | # | Goal | Tahap | Status |
 |---|---|---|---|
-| G1 | Process documents into searchable chunks | 3, 4 | |
-| G2 | Create embeddings and store/index the chunks | 5 | |
-| G3 | Accept a user question | 8 | |
-| G4 | Retrieve the most relevant chunks | 7 | |
-| G5 | Provide the retrieved evidence to an LLM as context | 8 | |
-| G6 | Generate a grounded answer | 8 | |
-| G7 | Clearly abstain when the available evidence is insufficient | 9 | |
+| G1 | Process documents into searchable chunks | 3, 4 || Selesai untuk UU 22/2009 (925 chunk); chunk 2026 menunggu verifikasi |
+| G2 | Create embeddings and store/index the chunks | 5 || Selesai in-memory (925 point = 925 chunk); Qdrant Cloud menunggu key |
+| G3 | Accept a user question | 8 || kode selesai, menunggu Fase 2 |
+| G4 | Retrieve the most relevant chunks | 7 || Kode selesai; Recall@5 4/6, di bawah target |
+| G5 | Provide the retrieved evidence to an LLM as context | 8 || kode selesai, menunggu Fase 2 |
+| G6 | Generate a grounded answer | 8 || kode selesai, menunggu Fase 2 |
+| G7 | Clearly abstain when the available evidence is insufficient | 9 || Kode selesai (retrieval kosong → abstain tanpa LLM); uji LLM menunggu Fase 2 |
 
 ### 1.2 Step dan checkpoint
 
 | Step brief | Checkpoint | Tahap | Status |
 |---|---|---|---|
-| 1 Choose a dataset | Bisa menjelaskan isi dataset | 2 | |
-| 2 Prepare the knowledge | Bisa inspeksi sampel chunk dan sumbernya | 3, 4, 5 | |
-| 3 Create a question | Tahu evidence mana yang menjawab | 6 | |
-| 4 Retrieve relevant evidence | Bisa menunjuk chunk pendukung | 7 | |
-| 5 Generate a grounded answer | Jawaban didukung evidence | 8 | |
-| 6 Test an unsupported question | Asisten menyatakan jawaban tidak dapat ditentukan | 9 | |
+| 1 Choose a dataset | Bisa menjelaskan isi dataset | 2 || Selesai |
+| 2 Prepare the knowledge | Bisa inspeksi sampel chunk dan sumbernya | 3, 4, 5 || Selesai untuk UU 22/2009; data 2026 menunggu verifikasi |
+| 3 Create a question | Tahu evidence mana yang menjawab | 6 || menunggu verifikasi (`docs/verifikasi_data.md`) |
+| 4 Retrieve relevant evidence | Bisa menunjuk chunk pendukung | 7 || Kode selesai; Recall@5 4/6, di bawah target |
+| 5 Generate a grounded answer | Jawaban didukung evidence | 8 || kode selesai, menunggu Fase 2 |
+| 6 Test an unsupported question | Asisten menyatakan jawaban tidak dapat ditentukan | 9 || kode selesai, menunggu Fase 2 |
 
 ### 1.3 Empat tipe tes
 
@@ -66,14 +66,14 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 
 | Kriteria | Bukti | Tahap | Status |
 |---|---|---|---|
-| Documents are processed successfully | `inspect_pdf.py`: 203 halaman, 0 kosong, 326 pasal | 2 | |
-| Documents are split into chunks | `test_ingestion.py` lolos | 3, 4 | |
-| Embeddings/index are created successfully | Jumlah point di Qdrant = jumlah chunk | 5 | |
-| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 | |
-| You inspect evidence before trusting the answer | Top-k ditampilkan sebelum jawaban (notebook) | 7, 11 | |
-| The LLM uses the retrieved context | `citation_ids` hanya dari kutipan hasil retrieval (`validate_answer`) | 8 | |
-| Sources can be traced back to the dataset | Metadata UU, pasal, ayat, halaman di setiap chunk | 3, 8 | |
-| No invented answer when evidence is insufficient | T04, T05, T10 → `insufficient_evidence` | 9 | |
+| Documents are processed successfully | `inspect_pdf.py`: 203 halaman, 0 kosong, 326 pasal | 2 || Selesai (203 hlm., 0 kosong, 326 pasal) |
+| Documents are split into chunks | `test_ingestion.py` lolos | 3, 4 || Selesai (`test_ingestion.py` lolos) |
+| Embeddings/index are created successfully | Jumlah point di Qdrant = jumlah chunk | 5 || Selesai in-memory; Qdrant Cloud menunggu key |
+| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 || 4/6 soal (target ≥ 80%), lihat `reports/evaluation/recall_fase1.md` |
+| You inspect evidence before trusting the answer | Top-k ditampilkan sebelum jawaban (notebook) | 7, 11 || Kode selesai; notebook menunggu Fase 2 |
+| The LLM uses the retrieved context | `citation_ids` hanya dari kutipan hasil retrieval (`validate_answer`) | 8 || kode selesai, menunggu Fase 2 |
+| Sources can be traced back to the dataset | Metadata UU, pasal, ayat, halaman di setiap chunk | 3, 8 || Selesai (metadata UU, pasal, ayat, halaman di setiap chunk) |
+| No invented answer when evidence is insufficient | T04, T05, T10 → `insufficient_evidence` | 9 || kode selesai, menunggu Fase 2 |
 
 ---
 
