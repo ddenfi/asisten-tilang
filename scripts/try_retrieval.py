@@ -1,9 +1,20 @@
-"""Tahap 7: latihan retrieval dengan Qdrant in-memory, tanpa akun cloud dan tanpa .env.
+"""Tahap 7: latihan retrieval dengan Qdrant in-memory, tanpa akun cloud dan tanpa LLM.
 
-Jalankan dari folder asisten-tilang: python scripts/try_retrieval.py
-Pola mengikuti 'Latihan Pencarian THR Lokal' di docs/hr_implementation_guide.md tutor.
+Jalankan dari folder asisten-tilang: python scripts/try_retrieval.py [--k 5]
+Membangun korpus, menyimpan data/processed/chunks.jsonl, lalu mencetak top-k tiap soal regression.jsonl
+beserta tanda apakah expected_refs ditemukan, dan ringkasan Recall@k.
 """
+import argparse
+import json
 
+from asisten_tilang.config import ROOT, load_settings
+from asisten_tilang.embeddings import get_embeddings, get_tokenizer
+from asisten_tilang.ingestion import build_corpus, save_chunks
+from asisten_tilang.retrieval import retrieve_with_scores
+from asisten_tilang.vector_store import create_vector_store, index_documents
+from evaluate import recall_hit, ref_dari_metadata  # folder scripts/ ada di sys.path saat dijalankan
+
+REGRESSION = ROOT / "data/evaluation/regression.jsonl"
 PERTANYAAN = [
     "Apakah penumpang motor wajib pakai helm?",
     "Apa yang dimaksud dengan kendaraan bermotor?",
@@ -13,10 +24,46 @@ PERTANYAAN = [
 ]
 
 
+def cetak_hasil(hasil) -> list[str | None]:
+    refs = []
+    for doc, skor in hasil:
+        refs.append(ref_dari_metadata(doc.metadata))
+        print(f"  {skor:.3f}  {doc.metadata['chunk_id']:<42} {doc.page_content[:120]}")
+    return refs
+
+
 def main() -> None:
-    """TODO Tahap 7: build_chunks → create_vector_store → index_documents → retrieve_with_scores.
-    Cetak chunk_id, skor, dan 120 karakter pertama tiap hasil. Tutup store.client di finally."""
-    raise NotImplementedError("Tahap 7")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--k", type=int, default=5)
+    k = parser.parse_args().k
+
+    tokenizer = get_tokenizer()
+    documents = build_corpus(load_settings(require_live=False), tokenizer)
+    save_chunks(documents, ROOT / "data/processed/chunks.jsonl")
+    print(f"Korpus: {len(documents)} kutipan → data/processed/chunks.jsonl")
+
+    store = create_vector_store(get_embeddings())
+    try:
+        print(f"Terindeks: {index_documents(store, documents, tokenizer)} point\n")
+        hits = []
+        for line in REGRESSION.read_text(encoding="utf-8").splitlines():
+            item = json.loads(line)
+            print(f"[{item['id']}] ({item['tipe_tes']}) {item['question']}")
+            refs = cetak_hasil(retrieve_with_scores(item["question"], store, tokenizer, k=k))
+            if item["answerable"]:
+                hit = recall_hit(refs, item["expected_refs"])
+                hits.append((item["id"], hit))
+                print(f"  → expected {item['expected_refs']}: {'HIT' if hit else 'MISS'}")
+            print()
+        print(f"Recall@{k}: {sum(h for _, h in hits)}/{len(hits)} "
+              f"(miss: {[i for i, h in hits if not h] or '-'})\n")
+
+        print("Pertanyaan latihan:")
+        for question in PERTANYAAN:
+            print(f"- {question}")
+            cetak_hasil(retrieve_with_scores(question, store, tokenizer, k=k))
+    finally:
+        store.client.close()
 
 
 if __name__ == "__main__":

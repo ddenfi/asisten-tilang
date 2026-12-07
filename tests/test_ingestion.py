@@ -80,6 +80,7 @@ def test_structure_titles_not_in_text(units):
 def test_structure_metadata(units):
     u = next(u for u in units if u["pasal"] == "105")
     assert u["paragraf"] == "Paragraf 1 Ketertiban dan Keselamatan" and u["bagian_bab"] and u["bab"]
+    assert next(u for u in units if u["pasal"] == "291")["bab_judul"] == "KETENTUAN PIDANA"
 
 
 def test_closing_text_not_in_last_pasal(units):
@@ -147,6 +148,13 @@ def test_split_parts_repeat_prefix(chunks):
     assert all(c.page_content.startswith(("UU 22/2009 Pasal", "Penjelasan UU 22/2009 Pasal")) for c in parts)
     ids = {c.metadata["chunk_id"] for c in parts}
     assert all(i[:-1] + "2" in ids for i in ids if i.endswith("/bagian-1"))  # tidak ada pecahan tunggal
+
+
+def test_no_tiny_split_pieces(chunks, tokenizer):
+    """Pecahan ekor yang hanya berisi kata kunci ('dan h. komponen pendukung Kendaraan Bermotor.')
+    mendominasi pencarian; pemecahan harus seimbang."""
+    bodies = [c.page_content.split(": ", 1)[1] for c in chunks if "/bagian-" in c.metadata["chunk_id"]]
+    assert min(token_count(b, tokenizer) for b in bodies) >= 20
 
 
 def test_no_noise_in_chunks(chunks):

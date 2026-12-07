@@ -86,7 +86,7 @@ def parse_batang_tubuh(lines: list[tuple[int, str]]) -> list[dict]:
     (ayat 1) pasal belum punya teks atau (ayat > 1) teks sebelumnya berakhir '.', ':', ';',
     karena '(2)' di awal baris bisa lanjutan rujukan 'ayat (2)'.
     """
-    units, struktur = [], {"bab": None, "bagian_bab": None, "paragraf": None}
+    units, struktur = [], {"bab": None, "bab_judul": None, "bagian_bab": None, "paragraf": None}
     pasal = cur = judul = None
     last = 0
     for n, text in lines:
@@ -99,7 +99,7 @@ def parse_batang_tubuh(lines: list[tuple[int, str]]) -> list[dict]:
             label = " ".join(text.split())
             if label.startswith("BAB"):
                 judul = "bab_judul"
-                struktur.update(bab=label.split()[1], bagian_bab=None, paragraf=None)
+                struktur.update(bab=label.split()[1], bab_judul="", bagian_bab=None, paragraf=None)
             elif label.startswith("Bagian"):
                 judul = "bagian_bab"
                 struktur.update(bagian_bab=label, paragraf=None)
@@ -109,8 +109,7 @@ def parse_batang_tubuh(lines: list[tuple[int, str]]) -> list[dict]:
             cur = None
             continue
         if judul:
-            if judul != "bab_judul":  # judul BAB tidak disimpan; nomor BAB cukup untuk sitasi
-                struktur[judul] += " " + text
+            struktur[judul] = (struktur[judul] + " " + text).strip()
             continue
         if pasal is None:
             continue  # pembukaan (konsiderans) sebelum Pasal 1
@@ -232,7 +231,8 @@ def unit_documents(units: list[dict], tokenizer, *, id_prefix: str, uu: str, ver
         prefix = f"{awalan}UU {uu} {_label(u)}: "
         base_id = make_chunk_id(id_prefix, u["pasal"], u.get("ayat"), angka=u.get("angka"),
                                 bagian=u.get("bagian", "batang_tubuh"))
-        metadata = {"uu": uu, "versi_uu": versi_uu, "bab": u.get("bab"), "bagian_bab": u.get("bagian_bab"),
+        metadata = {"uu": uu, "versi_uu": versi_uu, "bab": u.get("bab"), "bab_judul": u.get("bab_judul"),
+                    "bagian_bab": u.get("bagian_bab"),
                     "paragraf": u.get("paragraf"), "pasal": u["pasal"], "ayat": u.get("ayat"),
                     "angka": u.get("angka"), "bagian": u.get("bagian", "batang_tubuh"),
                     "halaman_pdf": u["halaman_pdf"],
@@ -241,8 +241,12 @@ def unit_documents(units: list[dict], tokenizer, *, id_prefix: str, uu: str, ver
         pieces = [u["text"]]
         if token_count(prefix + u["text"], tokenizer) > MAX_TOKENS:
             # Splitter menghitung tanpa token khusus; -2 sebagai cadangan sambungan prefix.
+            budget = MAX_TOKENS - token_count(prefix, tokenizer) - 2
+            total = token_count(u["text"], tokenizer)
+            # Pecah seimbang: pecahan ekor yang sangat pendek hanya berisi kata kunci dan mendominasi pencarian.
+            size = min(budget, -(-total // -(-total // budget)) + 8)
             splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
-                tokenizer, chunk_size=MAX_TOKENS - token_count(prefix, tokenizer) - 2, chunk_overlap=0)
+                tokenizer, chunk_size=size, chunk_overlap=0)
             pieces = splitter.split_text(u["text"])
         for i, piece in enumerate(pieces, 1):
             chunk_id = f"{base_id}/bagian-{i}" if len(pieces) > 1 else base_id
@@ -276,3 +280,8 @@ def save_chunks(documents, path: Path) -> None:
         for d in documents:
             f.write(json.dumps({"chunk_id": d.metadata["chunk_id"], "text": d.page_content,
                                 "metadata": d.metadata}, ensure_ascii=False) + "\n")
+
+
+def build_corpus(settings, tokenizer) -> list:
+    """Seluruh korpus RAG: UU 22/2009 (Task 7 menambah Pasal II UU 1/2026 dan sanksi 2026 terverifikasi)."""
+    return build_chunks(settings.uu22_pdf, tokenizer)
