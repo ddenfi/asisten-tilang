@@ -67,6 +67,23 @@ def summarize(rows: list[dict]) -> dict:
             "error": sum(bool(r["error"]) and not r["gagal_validasi"] for r in live)}
 
 
+def jalankan_soal(item: dict, store, tokenizer, k: int, generate=None) -> dict:
+    """Satu soal. Live: error Qdrant/OpenRouter dicatat di baris soal itu, soal lain tetap jalan."""
+    from asisten_tilang.pipeline import ask
+    from asisten_tilang.retrieval import retrieve
+
+    retrieved, result = [], None
+    try:
+        retrieved = retrieve(item["question"], store, tokenizer, k)
+        if generate:
+            result = ask(item["question"], store, tokenizer, generate, k=k)
+    except Exception as error:
+        if generate is None:  # offline (in-memory): error = bug, jangan disembunyikan
+            raise
+        result = error
+    return evaluate_row(item, retrieved, result)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="panggil OpenRouter untuk metrik abstain & sitasi")
@@ -77,8 +94,6 @@ def main() -> None:
     from asisten_tilang.embeddings import get_embeddings, get_tokenizer
     from asisten_tilang.generation import build_chain, make_generator
     from asisten_tilang.ingestion import build_corpus
-    from asisten_tilang.pipeline import ask
-    from asisten_tilang.retrieval import retrieve
     from asisten_tilang.vector_store import create_cloud_store, create_vector_store, index_documents
 
     settings = load_settings(require_live=args.live)
@@ -94,16 +109,7 @@ def main() -> None:
         store, generate = create_vector_store(get_embeddings()), None
     try:
         index_documents(store, documents, tokenizer, reuse_complete=args.live)
-        rows = []
-        for item in items:
-            retrieved = retrieve(item["question"], store, tokenizer, args.k)
-            result = None
-            if generate:
-                try:
-                    result = ask(item["question"], store, tokenizer, generate, k=args.k)
-                except Exception as error:  # satu soal gagal tidak menghentikan evaluasi
-                    result = error
-            rows.append(evaluate_row(item, retrieved, result))
+        rows = [jalankan_soal(item, store, tokenizer, args.k, generate) for item in items]
     finally:
         store.client.close()
 

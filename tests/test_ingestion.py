@@ -75,6 +75,13 @@ def test_pasal_1_angka_8_kendaraan_bermotor(units):
 
 def test_structure_titles_not_in_text(units):
     assert not any(re.search(r"\b(BAB [IVXLC]+|Bagian Ke\w+|Paragraf \d+)\s*$", u["text"]) for u in units)
+    # judul dua kata ("Bagian Kedua Belas") diikuti judulnya juga tidak boleh menempel ke ayat sebelumnya
+    assert not [u["pasal"] for u in units if re.search(r"\bBagian Ke\w+ Belas\b", u["text"])]
+
+
+def test_bagian_belas_metadata(units):
+    u = next(u for u in units if u["pasal"] == "197")
+    assert u["bagian_bab"].startswith("Bagian Kedua Belas")
 
 
 def test_structure_metadata(units):

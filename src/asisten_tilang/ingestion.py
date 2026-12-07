@@ -20,7 +20,7 @@ AYAT_RE = re.compile(r"^\((\d+)\)\s+(.*)$")
 ANGKA_RE = re.compile(r"^(\d+)\.\s+(.*)$")
 BAB_RE = re.compile(r"^BAB\s+([IVXLC]+)\s*$", re.M)
 # Judul struktur: semua baris sesudahnya sampai judul berikut atau "Pasal N" adalah nama judul.
-STRUKTUR_RE = re.compile(r"^(BAB\s+[IVXLC]+|Bagian\s+Ke\w+|Paragraf\s+\d+)$")
+STRUKTUR_RE = re.compile(r"^(BAB\s+[IVXLC]+|Bagian\s+Ke\w+(?:\s+Belas)?|Paragraf\s+\d+)$")
 AYAT_PENJELASAN_RE = re.compile(r"^Ayat\s*\((\d+)\)$")
 CUKUP_JELAS_RE = re.compile(r"(?:\b(?:Huruf|Angka)\s+\w+\s+)*Cukup jelas\.\s*")
 AKHIR_BATANG_TUBUH = "Agar setiap orang mengetahuinya"
