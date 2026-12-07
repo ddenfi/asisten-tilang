@@ -10,3 +10,7 @@ data/processed/*
 !data/processed/.gitkeep
 reports/evaluation/*
 !reports/evaluation/README.md
+!data/processed/uu1_2026_pasal_II.md
+!data/processed/chunks.jsonl
+!reports/evaluation/*.json
+!reports/evaluation/*.md

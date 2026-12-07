@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 hybrid = ["fastembed"]
-dev = ["pytest"]
+dev = ["pytest", "nbconvert", "ipykernel"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
