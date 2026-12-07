@@ -13,10 +13,16 @@ UU22_PDF = ROOT / "data/raw/UU Nomor 22 Tahun 2009.pdf"
 # Judul pasal harus berdiri sendiri di satu baris, setelah noise dibersihkan.
 PASAL_RE = re.compile(r"^Pasal\s+(\d+[A-Z]?)\s*$", re.M)
 # Ayat ditandai "(1)", "(2)" di awal baris.
-AYAT_RE = re.compile(r"^\((\d+)\)\s", re.M)
+AYAT_RE = re.compile(r"^\((\d+)\)\s+(.*)$")
 # Angka definisi di Pasal 1: "1.", "2." di awal baris.
-ANGKA_RE = re.compile(r"^(\d+)\.\s", re.M)
+ANGKA_RE = re.compile(r"^(\d+)\.\s+(.*)$")
 BAB_RE = re.compile(r"^BAB\s+([IVXLC]+)\s*$", re.M)
+# Judul struktur: semua baris sesudahnya sampai judul berikut atau "Pasal N" adalah nama judul.
+STRUKTUR_RE = re.compile(r"^(BAB\s+[IVXLC]+|Bagian\s+Ke\w+|Paragraf\s+\d+)$")
+AYAT_PENJELASAN_RE = re.compile(r"^Ayat\s*\((\d+)\)$")
+CUKUP_JELAS_RE = re.compile(r"(?:(?:Huruf|Angka)\s+\w+\s+)*Cukup jelas\.\s*")
+AKHIR_BATANG_TUBUH = "Agar setiap orang mengetahuinya"
+AKHIR_PENJELASAN = "TAMBAHAN LEMBARAN NEGARA"
 # Di PDF UU 22/2009 judulnya berspasi: "P E N J E L A S A N" (hlm. PDF 144).
 PENJELASAN_RE = re.compile(r"^\s*P\s*E\s*N\s*J\s*E\s*L\s*A\s*S\s*A\s*N\s*$", re.M)
 # Noise UU 22/2009 hasil pypdf: nomor halaman "- 133 -" dan kata sambung "Pasal 292 . . ." / "(4) Penyelenggara . . ."
@@ -59,20 +65,111 @@ def split_batang_tubuh_penjelasan(lines: list[tuple[int, str]]) -> tuple[list, l
     raise ValueError("Judul PENJELASAN tidak ditemukan.")
 
 
-def split_pasal(text: str) -> list[dict]:
-    """Pecah teks menjadi [{'pasal': '291', 'bab': 'XX', 'text': ..., 'halaman_pdf': ...}].
+def _gabung(parts: list[str]) -> str:
+    """Gabung baris; kata terpotong tanda hubung di akhir baris ('Undang-' + 'Undang') tidak diberi spasi."""
+    text = ""
+    for part in parts:
+        text += part if text.endswith("-") or not text else " " + part
+    return re.sub(r"\s+", " ", text).strip()
 
-    TODO Tahap 3. Simpan peta offset → halaman supaya halaman tiap pasal tetap diketahui.
+
+def _unit(pasal, n, struktur, *, ayat=None, angka=None, teks=None) -> dict:
+    return {"pasal": pasal, "ayat": ayat, "angka": angka, **struktur, "halaman_pdf": n,
+            "parts": [teks] if teks else []}
+
+
+def parse_batang_tubuh(lines: list[tuple[int, str]]) -> list[dict]:
+    """Pecah baris batang tubuh menjadi unit per ayat (Pasal 1: per angka; pasal tanpa ayat: utuh).
+
+    Judul BAB/Bagian/Paragraf masuk metadata. Ayat baru hanya diterima bila nomornya urut dan
+    (ayat 1) pasal belum punya teks atau (ayat > 1) teks sebelumnya berakhir '.', ':', ';',
+    karena '(2)' di awal baris bisa lanjutan rujukan 'ayat (2)'.
     """
-    raise NotImplementedError("Tahap 3")
+    units, struktur = [], {"bab": None, "bagian_bab": None, "paragraf": None}
+    pasal = cur = judul = None
+    last = 0
+    for n, text in lines:
+        if text.startswith(AKHIR_BATANG_TUBUH):
+            break
+        if m := PASAL_RE.match(text):
+            pasal, cur, judul, last = m.group(1), None, None, 0
+            continue
+        if STRUKTUR_RE.match(text):
+            label = " ".join(text.split())
+            if label.startswith("BAB"):
+                judul = "bab_judul"
+                struktur.update(bab=label.split()[1], bagian_bab=None, paragraf=None)
+            elif label.startswith("Bagian"):
+                judul = "bagian_bab"
+                struktur.update(bagian_bab=label, paragraf=None)
+            else:
+                judul = "paragraf"
+                struktur["paragraf"] = label
+            cur = None
+            continue
+        if judul:
+            if judul != "bab_judul":  # judul BAB tidak disimpan; nomor BAB cukup untuk sitasi
+                struktur[judul] += " " + text
+            continue
+        if pasal is None:
+            continue  # pembukaan (konsiderans) sebelum Pasal 1
+        if pasal == "1":
+            m = ANGKA_RE.match(text)
+            if m and int(m.group(1)) == last + 1:
+                last += 1
+                cur = _unit(pasal, n, struktur, angka=str(last), teks=m.group(2))
+                units.append(cur)
+            elif cur:
+                cur["parts"].append(text)
+            continue  # teks pengantar sebelum angka 1 dibuang
+        m = AYAT_RE.match(text)
+        if m and int(m.group(1)) == last + 1 and (
+                (last == 0 and cur is None) or (last > 0 and cur and _gabung(cur["parts"]).endswith((".", ":", ";")))):
+            last += 1
+            cur = _unit(pasal, n, struktur, ayat=str(last), teks=m.group(2))
+            units.append(cur)
+            continue
+        if cur is None:
+            cur = _unit(pasal, n, struktur)
+            units.append(cur)
+        cur["parts"].append(text)
+    for u in units:
+        u["text"] = _gabung(u.pop("parts"))
+    return units
 
 
-def split_ayat(pasal: dict) -> list[dict]:
-    """Pecah satu pasal menjadi ayat (atau angka untuk Pasal 1). Pasal tanpa ayat dikembalikan utuh.
+def parse_penjelasan(lines: list[tuple[int, str]]) -> list[dict]:
+    """Pecah Penjelasan 'PASAL DEMI PASAL' per pasal/ayat. Penjelasan Umum dilewati.
 
-    TODO Tahap 3.
+    Potongan 'Cukup jelas.' (termasuk 'Huruf a Cukup jelas.') dibuang; unit yang lalu kosong dibuang.
     """
-    raise NotImplementedError("Tahap 3")
+    units, kosong = [], {"bab": None, "bagian_bab": None, "paragraf": None}
+    mulai, pasal, cur = False, None, None
+    for n, text in lines:
+        if not mulai:
+            mulai = "PASAL DEMI PASAL" in text
+            continue
+        if text.startswith(AKHIR_PENJELASAN):
+            break
+        if m := PASAL_RE.match(text):
+            pasal, cur = m.group(1), None
+            continue
+        if m := AYAT_PENJELASAN_RE.match(text):
+            cur = _unit(pasal, n, kosong, ayat=m.group(1))
+            units.append(cur)
+            continue
+        if pasal is None:
+            continue
+        if cur is None:
+            cur = _unit(pasal, n, kosong)
+            units.append(cur)
+        cur["parts"].append(text)
+    hasil = []
+    for u in units:
+        u["text"] = CUKUP_JELAS_RE.sub("", _gabung(u.pop("parts"))).strip()
+        if u["text"]:
+            hasil.append(u)
+    return hasil
 
 
 def make_chunk_id(prefix: str, pasal: str, ayat: str | None = None, *,
