@@ -4,7 +4,7 @@ Disalin dari example-asisten-hr/src/asisten_hr/vector_store.py:
 - create_vector_store() dan index_documents() tanpa perubahan
 - create_hr_vector_store() menjadi create_cloud_store() dengan parameter prefix (default "tilang_")
 - create_hybrid_store() dan get_sparse_embeddings() (BM25 Qdrant, fusi di Qdrant): dense saja melewatkan
-  T06 (Recall@5 4/6 → 5/6 dengan hybrid, lihat reports/evaluation/recall_fase1.md). create_cloud_store()
+  T06 (Recall@5 4/6 → 5/6 dengan hybrid, lihat docs/recall_retrieval.md). create_cloud_store()
   membuat koleksi hybrid bila sparse_embeddings diberikan.
 """
 from hashlib import sha256

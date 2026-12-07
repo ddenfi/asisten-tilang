@@ -7,16 +7,16 @@ menjawab bila bukti tidak cukup.
 | Item | Keterangan |
 |---|---|
 | Tugas | Mini Project: Build a Simple RAG Assistant (Digital Skola) |
-| Dataset | UU 22/2009 LLAJ + UU 1/2026 Penyesuaian Pidana (Pasal II dan Lampiran untuk LLAJ). **Disetujui trainer.** |
+| Dataset | UU 22/2009 LLAJ + UU 1/2026 Penyesuaian Pidana (Pasal II dan Lampiran untuk LLAJ). Disetujui trainer. |
 | Pengumpulan | Repo |
 | Stack | pypdf, MiniLM (`paraphrase-multilingual-MiniLM-L12-v2`), Qdrant, OpenRouter (`nvidia/nemotron-3.5-super-vl:free`), pola kode dari `example-asisten-hr` |
-| Aturan utama brief | **Evaluasi retrieval sebelum mengevaluasi jawaban.** |
+| Aturan utama brief | Evaluasi retrieval sebelum mengevaluasi jawaban. |
 
 ---
 
 ## 1. Checklist requirement
 
-Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
+Kolom Tahap merujuk ke bagian 3. Kolom Status diisi saat dikerjakan.
 
 ### 1.1 Project Goal
 
@@ -54,7 +54,7 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 
 | # | Deliverable | Ditunjukkan di | Tahap |
 |---|---|---|---|
-| 1 | Dataset yang dipilih | Notebook demo, `data/raw/README.md` | 11 |
+| 1 | Dataset yang dipilih | Notebook demo, `docs/dataset.md` | 11 |
 | 2 | Contoh chunk | Notebook demo, `data/processed/chunks.jsonl` | 11 |
 | 3 | Pertanyaan pengguna | Notebook demo | 11 |
 | 4 | Top-k chunk hasil retrieval | Notebook demo | 11 |
@@ -69,7 +69,7 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 | Documents are processed successfully | `inspect_pdf.py`: 203 halaman, 0 kosong, 326 pasal | 2 | Selesai (203 hlm., 0 kosong, 326 pasal) |
 | Documents are split into chunks | `test_ingestion.py` lolos | 3, 4 | Selesai (`test_ingestion.py` lolos) |
 | Embeddings/index are created successfully | Jumlah point di Qdrant = jumlah chunk | 5 | Selesai (955 point = 955 chunk) |
-| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 | 5/7 soal = 71% (target ≥ 80%), lihat `reports/evaluation/recall_fase1.md` |
+| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 | 5/7 soal = 71% (target ≥ 80%), lihat `docs/recall_retrieval.md` |
 | You inspect evidence before trusting the answer | Top-k ditampilkan sebelum jawaban (notebook) | 7, 11 | Selesai (notebook: top-5 sebelum jawaban) |
 | The LLM uses the retrieved context | `citation_ids` hanya dari kutipan hasil retrieval (`validate_answer`) | 8 | Selesai (sitasi valid 10/10) |
 | Sources can be traced back to the dataset | Metadata UU, pasal, ayat, halaman di setiap chunk | 3, 8 | Selesai (metadata UU, pasal, ayat, halaman di setiap chunk) |
@@ -146,21 +146,21 @@ Format `expected_refs` di eval: `uu:pasal:ayat` (Pasal 1 memakai nomor angka di 
 3. Salin `.env.example` ke `.env`, isi key baru. Jangan salin `.env` dari folder tutor.
 4. `git init`, pastikan `git status` tidak menampilkan `.env`.
 
-**Cek:** `python -c "import asisten_tilang"` jalan; `python -m pytest -q` lolos (test integritas CSV aktif, sisanya skip).
+Cek: `python -c "import asisten_tilang"` jalan; `python -m pytest -q` lolos (test integritas CSV aktif, sisanya skip).
 
 ### Tahap 2: Pahami dataset (Step 1)
 
-File: `scripts/inspect_pdf.py`, `data/raw/README.md`
+File: `scripts/inspect_pdf.py`, `docs/dataset.md`
 
 1. Ekstrak teks per halaman dengan pypdf, cetak jumlah halaman, halaman kosong, jumlah judul pasal,
    posisi Penjelasan, dan satu halaman contoh.
-2. Tuliskan ringkasan isi dataset di `data/raw/README.md` (sudah ada drafnya).
+2. Tuliskan ringkasan isi dataset di `docs/dataset.md`.
 
 Temuan yang sudah dicek: 203 halaman, semua berteks, 326 pasal unik di batang tubuh. Noise hanya nomor halaman
 `- 133 -` dan kata sambung `Pasal 292 . . .` (muncul di atas teks halaman). Judul Penjelasan ditulis berspasi
 `P E N J E L A S A N` (hlm. 144).
 
-**Checkpoint brief:** bisa menjelaskan isi dataset.
+Checkpoint brief: bisa menjelaskan isi dataset.
 
 ### Tahap 3: Load dan chunk UU 22/2009 (Step 2)
 
@@ -176,8 +176,8 @@ File: `src/asisten_tilang/ingestion.py`, `tests/test_ingestion.py`
 7. Chunk lebih dari 128 token (batas MiniLM) dipecah lagi, prefix konteks diulang.
 8. Simpan `data/processed/chunks.jsonl`.
 
-**Cek:** `test_ingestion.py` lolos (ID unik, ≤ 128 token, `llaj/pasal-291/ayat-1` menyebut helm, 326 pasal).
-**Checkpoint brief:** bisa inspeksi sampel chunk dan sumbernya.
+Cek: `test_ingestion.py` lolos (ID unik, ≤ 128 token, `llaj/pasal-291/ayat-1` menyebut helm, 326 pasal).
+Checkpoint brief: bisa inspeksi sampel chunk dan sumbernya.
 
 ### Tahap 4: Siapkan dokumen pendukung 2026 (Step 2)
 
@@ -190,7 +190,7 @@ File: `data/processed/uu1_2026_pasal_II.md`, `data/sanksi/sanksi_llaj.csv`, `ing
    287 ayat (1)-(2)-(5), 293 ayat (1)-(2). Pasal 308 sudah ditandai `dihapus` (dihapus UU 6/2023).
 3. `build_sanksi_chunks()`: baris terverifikasi → chunk `sanksi2026/...` (format di docstring).
 
-**Cek:** pertanyaan "denda maksimal tidak pakai helm" nantinya mengembalikan `sanksi2026/pasal-291/ayat-1` di Tahap 7.
+Cek: pertanyaan "denda maksimal tidak pakai helm" nantinya mengembalikan `sanksi2026/pasal-291/ayat-1` di Tahap 7.
 
 ### Tahap 5: Embedding dan index (Step 2)
 
@@ -201,7 +201,7 @@ File: `embeddings.py`, `vector_store.py`, `config.py`
 3. Qdrant Cloud: salin `create_hr_vector_store()` menjadi `create_cloud_store()` dengan prefix koleksi `tilang_`.
    `config.py` membaca `.env`.
 
-**Cek:** `index_documents()` mengembalikan jumlah yang sama dengan jumlah chunk; nama koleksi `tilang_...` muncul
+Cek: `index_documents()` mengembalikan jumlah yang sama dengan jumlah chunk; nama koleksi `tilang_...` muncul
 di dashboard Qdrant Cloud.
 
 ### Tahap 6: Susun pertanyaan dan evidence yang diharapkan (Step 3)
@@ -213,7 +213,7 @@ File: `data/evaluation/regression.jsonl`
 2. Pastikan pertanyaan ditulis dengan bahasa sendiri, bukan salinan bunyi pasal.
 3. Cocokkan setiap `expected_refs` ke PDF, lalu ubah `verified` jadi `true`.
 
-**Checkpoint brief:** tahu evidence mana yang seharusnya menjawab.
+Checkpoint brief: tahu evidence mana yang seharusnya menjawab.
 
 ### Tahap 7: Retrieve dan inspeksi evidence (Step 4)
 
@@ -221,11 +221,11 @@ File: `retrieval.py`, `scripts/try_retrieval.py`
 
 1. Salin `retrieve()` dan `retrieve_with_scores()` dari tutor; tambah `get_by_ids()`.
 2. `try_retrieval.py`: untuk setiap soal, cetak top-5 `chunk_id`, skor, dan teks, lalu tandai apakah
-   `expected_refs` muncul. **Belum memanggil LLM.**
+   `expected_refs` muncul. Belum memanggil LLM.
 3. Kalau Recall@5 di bawah target, perbaiki chunking (Tahap 3-4) sebelum lanjut.
 
-**Cek:** Recall@5 ≥ 80% untuk soal answerable.
-**Checkpoint brief:** bisa menunjuk chunk yang mendukung jawaban.
+Cek: Recall@5 ≥ 80% untuk soal answerable.
+Checkpoint brief: bisa menunjuk chunk yang mendukung jawaban.
 
 ### Tahap 8: Jawaban grounded (Step 5)
 
@@ -237,8 +237,8 @@ File: `schemas.py`, `generation.py`, `pipeline.py`, `scripts/try_generation.py`
    aturan chunk `sanksi2026`, dan batasan di 2.5 (lihat `PROMPT_SISTEM`).
 3. `try_generation.py`: uji dengan satu kutipan fiktif, lalu satu soal sungguhan.
 
-**Cek:** jawaban `answered` hanya mengutip ID dari hasil retrieval (`validate_answer` tidak error).
-**Checkpoint brief:** jawaban didukung evidence.
+Cek: jawaban `answered` hanya mengutip ID dari hasil retrieval (`validate_answer` tidak error).
+Checkpoint brief: jawaban didukung evidence.
 
 ### Tahap 9: Uji pertanyaan yang tidak didukung (Step 6)
 
@@ -247,7 +247,7 @@ File: `schemas.py`, `generation.py`, `pipeline.py`, `scripts/try_generation.py`
    ditentukan dari dokumen yang tersedia.
 3. Pastikan juga retrieval kosong menghasilkan `insufficient_evidence` tanpa memanggil LLM (perilaku `ask()` tutor).
 
-**Checkpoint brief:** asisten tidak mengarang jawaban.
+Checkpoint brief: asisten tidak mengarang jawaban.
 
 ### Tahap 10: Uji empat tipe pertanyaan
 
@@ -260,20 +260,20 @@ File: `scripts/evaluate.py`, `reports/evaluation/`
 | Sitasi tepat | `citations` memuat minimal satu `expected_refs` | ≥ 80% |
 | Abstain benar | `answerable=false` → `insufficient_evidence` | 100% |
 
-Simpan hasil ke `reports/evaluation/` dan isi tabel ringkasannya.
+Simpan hasil ke `reports/evaluation/` dan ringkasannya ke `docs/hasil_evaluasi.md`.
 
 ### Tahap 11: Demo deliverables dan repo
 
 File: `notebooks/demo_asisten_tilang.ipynb`, `README.md`
 
 1. Isi notebook sesuai 7 deliverable (bagian 1.4). Top-k ditampilkan sebelum jawaban.
-2. Jalankan notebook dari awal sampai akhir dan **commit beserta output-nya**, supaya penilai bisa melihat hasil
+2. Jalankan notebook dari awal sampai akhir dan commit beserta output-nya, supaya penilai bisa melihat hasil
    tanpa API key.
-3. README: deskripsi dataset, cara menjalankan, tabel hasil Tahap 10, tautan ke notebook.
+3. README: deskripsi singkat, cara menjalankan, ringkasan hasil, tautan ke notebook dan `docs/`.
 4. Sebelum push: `git ls-files` tidak memuat `.env`, dan `git grep -n "sk-or-"` tidak menemukan apa pun.
 5. Isi kolom Status di bagian 1.
 
-**Cek:** semua baris checklist bagian 1 terisi "Selesai" dan repo sudah di-push tanpa rahasia.
+Cek: semua baris checklist bagian 1 terisi "Selesai" dan repo sudah di-push tanpa rahasia.
 
 ---
 
@@ -288,7 +288,7 @@ File: `notebooks/demo_asisten_tilang.ipynb`, `README.md`
 | Pasal 274 ayat (2) | Ancamannya disamakan dengan ayat (1), dengan catatan di CSV |
 | Embedding | MiniLM 128 token, sama dengan tutor |
 | Penjelasan UU 22/2009 | Diindeks, tanpa "Cukup jelas" (Penjelasan Pasal 106 ayat (1) penting untuk soal konsentrasi/telepon) |
-| Demo | Notebook, bukan Gradio |
+| Demo | Notebook. UI Gradio minimal ditambahkan belakangan (bagian 5) |
 
 ## 5. Di luar cakupan brief
 
@@ -302,11 +302,11 @@ UI Gradio versi minimal (`python -m frontend.tilang`, semua pertanyaan lewat RAG
 ```text
 asisten-tilang/
 ├── .env.example, .gitignore, pyproject.toml, README.md
-├── docs/implementation_plan.md
+├── docs/                        # rencana, dataset, kolom CSV, verifikasi, hasil evaluasi
 ├── data/
-│   ├── raw/                     # PDF UU 22/2009 dan UU 1/2026 + README     (Tahap 2)
+│   ├── raw/                     # PDF UU 22/2009 dan UU 1/2026              (Tahap 2)
 │   ├── processed/               # chunks.jsonl, uu1_2026_pasal_II.md         (Tahap 3, 4)
-│   ├── sanksi/                  # sanksi_llaj.csv + kamus kolom              (Tahap 4)
+│   ├── sanksi/                  # sanksi_llaj.csv                           (Tahap 4)
 │   └── evaluation/              # regression.jsonl                           (Tahap 6)
 ├── src/asisten_tilang/
 │   ├── config.py                # Tahap 5
