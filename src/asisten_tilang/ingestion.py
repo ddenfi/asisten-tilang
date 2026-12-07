@@ -10,6 +10,7 @@ from pathlib import Path
 from .config import ROOT
 
 UU22_PDF = ROOT / "data/raw/UU Nomor 22 Tahun 2009.pdf"
+PASAL_II_MD = ROOT / "data/processed/uu1_2026_pasal_II.md"
 
 # Judul pasal harus berdiri sendiri di satu baris, setelah noise dibersihkan.
 PASAL_RE = re.compile(r"^Pasal\s+(\d+[A-Z]?)\s*$", re.M)
@@ -198,13 +199,74 @@ def build_sanksi_chunks(rows: list) -> list:
     bagian='sanksi2026', dasar='UU 1/2026 Lampiran No. 67', halaman_pdf = halaman_uu1_2026.
     Dengan uu='22/2009', rujukan eval tetap '22/2009:291:1' seperti chunk teks pasalnya.
 
-    TODO Tahap 4:
-    - hanya baris terverifikasi=true (supaya angka yang belum dicek tidak ikut ke jawaban)
-    - lewati baris bentuk_ancaman=dihapus (Pasal 308)
-    - sertakan kolom catatan untuk 302 dan 305
-    - cek panjang token seperti chunk lain (<= 128)
+    Hanya baris terverifikasi=true (angka yang belum dicek tidak boleh sampai ke jawaban); baris
+    bentuk_ancaman=dihapus (Pasal 308) dilewati; Pasal 302 dan 305 (diubah UU 6/2023) diberi catatan ringkas,
+    karena kolom catatan CSV adalah catatan verifikasi, bukan isi hukum.
     """
-    raise NotImplementedError("Tahap 4")
+    from langchain_core.documents import Document
+
+    from .embeddings import MAX_TOKENS, get_tokenizer, token_count
+
+    rows = [r for r in rows if r["terverifikasi"].strip().lower() == "true" and r["bentuk_ancaman"] != "dihapus"]
+    if not rows:
+        return []
+    tokenizer = get_tokenizer()
+    documents = []
+    for r in rows:
+        ayat = r["ayat"] or None
+        label = _label({"pasal": r["pasal"], "ayat": ayat})
+        denda = f"denda paling banyak {r['denda_berlaku_teks']}"
+        if r["denda_berlaku_teks"].startswith("kategori"):
+            denda += f" (Rp{int(r['denda_maks_rupiah']):,})".replace(",", ".")
+        ancaman = f"{r['pidana_berlaku']} {r['bentuk_ancaman']} {denda}" if r["pidana_berlaku"] else denda
+        text = (f"Ancaman pidana yang berlaku sejak 2 Januari 2026 untuk UU {r['uu']} {label} "
+                f"({r['pelanggaran']}): {ancaman}. Dasar: {r['dasar_berlaku']}. "
+                f"Rumusan asli 2009: {r['ancaman_asli_2009']}.")
+        if r["pasal"] in {"302", "305"}:
+            # Ringkasan kolom catatan; teks lengkapnya berisi instruksi verifikasi dan melebihi 128 token.
+            text += " Catatan: pasal ini diubah UU 6/2023 (Cipta Kerja); rumusan perbuatan masih versi 2009."
+        chunk_id = make_chunk_id("sanksi2026", r["pasal"], ayat)
+        if token_count(text, tokenizer) > MAX_TOKENS:
+            raise ValueError(f"Kutipan {chunk_id} melebihi {MAX_TOKENS} token.")
+        halaman = int(r["halaman_uu1_2026"])
+        documents.append(Document(page_content=text, metadata={
+            "chunk_id": chunk_id, "uu": r["uu"], "versi_uu": r["versi_data"], "pasal": r["pasal"], "ayat": ayat,
+            "angka": None, "bagian": "sanksi2026", "dasar": r["dasar_berlaku"], "halaman_pdf": halaman,
+            "title": f"Ancaman 2026 untuk UU {r['uu']}, {label} ({r['dasar_berlaku']}, hlm. {halaman})",
+            "source_url": f"UU Nomor 1 Tahun 2026.pdf#page={halaman}"}))
+    return documents
+
+
+def build_pidana2026_chunks(path: Path, tokenizer) -> list:
+    """Pasal II UU 1/2026 (+ Penjelasannya) dari markdown yang dibersihkan manual.
+
+    Baris pertama wajib 'terverifikasi: true'; selain itu dikembalikan [] supaya teks yang belum
+    dicocokkan pemilik ke PDF tidak sampai ke jawaban. Format: '## Pasal II' / '## Penjelasan Pasal II',
+    '### Ayat (n)', lalu '<!-- hlm. N -->' untuk halaman PDF, lalu teks ayat.
+    """
+    lines = [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    if not lines or lines[0] != "terverifikasi: true":
+        return []
+    units, bagian, cur = [], "batang_tubuh", None
+    for line in lines[1:]:
+        if line.startswith("## "):
+            bagian, cur = ("penjelasan" if "Penjelasan" in line else "batang_tubuh"), None
+        elif m := re.match(r"^### Ayat \((\d+)\)$", line):
+            cur = {"pasal": "II", "ayat": m.group(1), "bagian": bagian, "halaman_pdf": None, "parts": []}
+            units.append(cur)
+        elif m := re.match(r"^<!-- hlm\. (\d+) -->$", line):
+            cur["halaman_pdf"] = int(m.group(1))
+        elif line and cur is not None:
+            cur["parts"].append(line)
+    hasil = []
+    for u in units:
+        u["text"] = _gabung(u.pop("parts"))
+        if u["bagian"] == "penjelasan":
+            u["text"] = CUKUP_JELAS_RE.sub("", u["text"]).strip()
+        if u["text"]:
+            hasil.append(u)
+    return unit_documents(hasil, tokenizer, id_prefix="pidana2026", uu="1/2026", versi_uu="1/2026",
+                          pdf_name="UU Nomor 1 Tahun 2026.pdf")
 
 
 def _label(unit: dict) -> str:
@@ -283,5 +345,14 @@ def save_chunks(documents, path: Path) -> None:
 
 
 def build_corpus(settings, tokenizer) -> list:
-    """Seluruh korpus RAG: UU 22/2009 (Task 7 menambah Pasal II UU 1/2026 dan sanksi 2026 terverifikasi)."""
-    return build_chunks(settings.uu22_pdf, tokenizer)
+    """Seluruh korpus RAG: UU 22/2009 + Pasal II UU 1/2026 + ancaman 2026, dua terakhir hanya yang terverifikasi."""
+    import csv
+
+    with settings.sanksi_csv.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    documents = (build_chunks(settings.uu22_pdf, tokenizer) + build_pidana2026_chunks(PASAL_II_MD, tokenizer)
+                 + build_sanksi_chunks(rows))
+    ids = [d.metadata["chunk_id"] for d in documents]
+    if len(ids) != len(set(ids)):
+        raise ValueError("chunk_id duplikat di korpus.")
+    return documents
