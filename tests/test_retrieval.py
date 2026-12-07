@@ -56,3 +56,21 @@ def test_get_by_ids_keeps_order(store):
 def test_get_by_ids_reports_missing(store):
     with pytest.raises(KeyError, match="llaj/pasal-9999"):
         get_by_ids(store, ["llaj/pasal-9999"])
+
+
+def test_sanksi2026_dilampirkan_ke_pasalnya_bukan_ikut_bersaing(tokenizer):
+    def doc(chunk_id, text, bagian, pasal, ayat):
+        return Document(page_content=text, metadata={"chunk_id": chunk_id, "uu": "22/2009", "pasal": pasal,
+                                                     "ayat": ayat, "bagian": bagian})
+
+    docs = [doc("llaj/pasal-291/ayat-1", "UU 22/2009 Pasal 291 ayat (1): pengemudi sepeda motor tanpa helm dipidana.",
+                "batang_tubuh", "291", "1"),
+            doc("sanksi2026/pasal-291/ayat-1", "denda tidak memakai helm", "sanksi2026", "291", "1"),
+            doc("llaj/pasal-85/ayat-2", "UU 22/2009 Pasal 85 ayat (2): SIM berlaku 5 tahun.", "batang_tubuh", "85", "2")]
+    s = create_vector_store(get_embeddings())
+    try:
+        index_documents(s, docs, tokenizer)
+        ids = [d.metadata["chunk_id"] for d in retrieve("denda tidak memakai helm", s, tokenizer, k=1)]
+        assert ids == ["llaj/pasal-291/ayat-1", "sanksi2026/pasal-291/ayat-1"]
+    finally:
+        s.client.close()
