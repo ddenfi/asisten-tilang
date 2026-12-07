@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asisten-tilang"
+version = "0.1.0"
+description = "Asisten UU Lalu Lintas (UU 22/2009) berbasis RAG dan kalkulator ancaman denda lokal"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "langchain-core", "langchain-text-splitters", "langchain-huggingface",
+  "sentence-transformers", "transformers", "langchain-qdrant", "qdrant-client",
+  "langchain-openai", "pydantic>=2,<3", "gradio==6.5.1", "python-dotenv",
+  "pypdf",
+]
+
+[project.optional-dependencies]
+hybrid = ["fastembed"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
