@@ -6,6 +6,10 @@ Di sini satuan kutipan adalah pasal/ayat, karena satu pasal sering terpotong di 
 import re
 from pathlib import Path
 
+from .config import ROOT
+
+UU22_PDF = ROOT / "data/raw/UU Nomor 22 Tahun 2009.pdf"
+
 # Judul pasal harus berdiri sendiri di satu baris, setelah noise dibersihkan.
 PASAL_RE = re.compile(r"^Pasal\s+(\d+[A-Z]?)\s*$", re.M)
 # Ayat ditandai "(1)", "(2)" di awal baris.
@@ -22,28 +26,37 @@ KATA_SAMBUNG_RE = re.compile(r"^.*\.\s*\.\s*\.\s*$", re.M)
 
 
 def extract_pages(path: Path) -> list[tuple[int, str]]:
-    """Kembalikan [(nomor_halaman, teks)] dengan pypdf. Tolak PDF yang tidak punya teks (hasil scan).
+    """Kembalikan [(nomor_halaman, teks)] dengan pypdf. Tolak PDF yang tidak punya teks (hasil scan)."""
+    from pypdf import PdfReader
 
-    TODO Tahap 2-3.
-    """
-    raise NotImplementedError("Tahap 3")
+    pages = [(n, page.extract_text() or "") for n, page in enumerate(PdfReader(path).pages, 1)]
+    if not any(text.strip() for _, text in pages):
+        raise ValueError(f"PDF tidak memiliki teks yang dapat diekstrak: {Path(path).name}")
+    return pages
 
 
 def clean_text(text: str) -> str:
-    """Buang nomor halaman (NOMOR_HALAMAN_RE) dan kata sambung (KATA_SAMBUNG_RE).
+    """Buang nomor halaman (NOMOR_HALAMAN_RE) dan kata sambung (KATA_SAMBUNG_RE)."""
+    return KATA_SAMBUNG_RE.sub("", NOMOR_HALAMAN_RE.sub("", text))
 
-    Sudah dicek di UU 22/2009: tidak ada header 'PRESIDEN REPUBLIK INDONESIA' di hasil pypdf.
-    TODO Tahap 3: konfirmasi pola noise dengan scripts/inspect_pdf.py (Tahap 2), lalu implementasikan.
+
+def page_lines(pages: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Baris non-kosong yang sudah dibersihkan dan di-strip, masing-masing dengan nomor halamannya.
+
+    Judul pasal hasil pypdf diawali spasi ('   Pasal 291 '), jadi strip wajib sebelum PASAL_RE.
     """
-    raise NotImplementedError("Tahap 3")
+    return [(n, line.strip()) for n, text in pages for line in clean_text(text).splitlines() if line.strip()]
 
 
-def split_batang_tubuh_penjelasan(text: str) -> tuple[str, str]:
-    """Pisahkan teks sebelum dan sesudah baris 'PENJELASAN'.
+def split_batang_tubuh_penjelasan(lines: list[tuple[int, str]]) -> tuple[list, list]:
+    """Pisahkan baris sebelum dan sesudah judul 'P E N J E L A S A N' (judulnya sendiri dibuang).
 
-    TODO Tahap 3. Tanpa ini, 'Pasal 291' di Penjelasan membuat ID kutipan duplikat.
+    Tanpa ini, 'Pasal 291' di Penjelasan membuat ID kutipan duplikat.
     """
-    raise NotImplementedError("Tahap 3")
+    for i, (_, text) in enumerate(lines):
+        if PENJELASAN_RE.match(text):
+            return lines[:i], lines[i + 1:]
+    raise ValueError("Judul PENJELASAN tidak ditemukan.")
 
 
 def split_pasal(text: str) -> list[dict]:

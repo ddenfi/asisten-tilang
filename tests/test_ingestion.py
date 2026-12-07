@@ -1,7 +1,40 @@
 """Tahap 3. Hapus pytest.skip di tiap test begitu fungsinya diimplementasikan."""
 import pytest
 
-from asisten_tilang.ingestion import make_chunk_id
+from asisten_tilang.ingestion import (UU22_PDF, clean_text, extract_pages, make_chunk_id, page_lines,
+                                      split_batang_tubuh_penjelasan)
+
+
+@pytest.fixture(scope="module")
+def lines():
+    return page_lines(extract_pages(UU22_PDF))
+
+
+def test_clean_text_removes_page_number_and_continuation():
+    raw = "- 133 -\nPasal 292 . . .\n(1) Setiap orang yang"
+    assert clean_text(raw).strip() == "(1) Setiap orang yang"
+
+
+def test_page_lines_strips_and_keeps_page(lines):
+    assert (lines[0][0], lines[-1][0]) == (1, 203)
+    assert all(text == text.strip() and text for _, text in lines)
+    assert any(text == "Pasal 291" for _, text in lines)
+
+
+def test_split_batang_tubuh_penjelasan_on_real_pdf(lines):
+    body, penj = split_batang_tubuh_penjelasan(lines)
+    assert body[-1][0] <= 144 and penj[0][0] >= 144
+    assert len(body) + len(penj) == len(lines) - 1
+
+
+def test_extract_pages_rejects_pdf_without_text(tmp_path):
+    from pypdf import PdfWriter
+    w = PdfWriter(); w.add_blank_page(width=200, height=200)
+    path = tmp_path / "kosong.pdf"
+    with path.open("wb") as f:
+        w.write(f)
+    with pytest.raises(ValueError):
+        extract_pages(path)
 
 
 def test_make_chunk_id_formats():
