@@ -56,6 +56,6 @@ def load_settings(*, require_live: bool = True) -> Settings:
         qdrant_host=_env("QDRANT_HOST"),
         qdrant_api_key=_env("QDRANT_API_KEY"),
         collection_prefix=_env("QDRANT_COLLECTION_PREFIX", "tilang_"),
-        max_llm_calls=int(_env("MAX_LLM_CALLS", "8")),
+        max_llm_calls=int(_env("MAX_LLM_CALLS", "12")),
         run_live=run_live,
     )
