@@ -56,3 +56,4 @@ def test_live_qdrant_timeout_recorded_not_raised(monkeypatch):
     monkeypatch.setattr(retrieval, "retrieve", timeout)
     r = jalankan_soal(T02, None, None, 5, generate=lambda q, d: None)
     assert r["error"] == "qdrant timeout" and r["gagal_validasi"] is False
+    assert r["recall_hit"] is None  # pencarian gagal: bukan MISS

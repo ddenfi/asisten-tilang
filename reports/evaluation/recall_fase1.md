@@ -69,3 +69,21 @@ Skor di output hybrid adalah skor fusi RRF (berbasis peringkat), bukan cosine, j
   model embedding lain, atau `lookup_pasal`/router untuk pertanyaan definisi.
 - Efek samping BM25: pasal penutup (318-324) kadang masuk top-5 untuk soal yang menyebut "UU 22/2009";
   tidak menggeser rujukan yang benar di soal mana pun.
+
+## Fase 2: setelah data 2026 diverifikasi
+
+Korpus 955 kutipan (925 UU 22/2009 + 19 Pasal II UU 1/2026 + 11 sanksi 2026), Qdrant Cloud hybrid.
+**Recall@5: 5/7 (71%), target ≥ 6/7 belum tercapai.** Miss: T07, T09.
+
+| Perubahan | Recall@5 | Peringkat bukti |
+|---|---|---|
+| Data 2026 masuk, sanksi2026 ikut dicari | 4/7 | T06 turun ke 6: `sanksi2026/pasal-291/ayat-1` merebut slot |
+| **sanksi2026 tidak ikut dicari, dilampirkan setelah pasal induknya (dipakai)** | **5/7** | T06 ke 3; LLM selalu menerima ancaman 2026 bersama pasalnya |
+| + prefix Pasal II dengan judul "tentang Penyesuaian Pidana" | 5/7 | T07 tetap di luar top-20 |
+| + kata "KUHP" di prefix Pasal II (tidak dipakai: menyetel ke bunyi soal) | 5/7 | T07 ke 10 |
+
+- **T07** ("Sejak KUHP baru, pelanggar lalu lintas masih bisa dikurung?"): Pasal II ayat (3) memakai
+  "pidana kurungan dihapuskan" dan ayat (4) menyebut "Undang-Undang Nomor 22 Tahun 2009", bukan "lalu lintas"
+  atau "KUHP". Dense MiniLM tidak menghubungkannya dan BM25 tanpa stemmer membedakan "dikurung"/"kurungan".
+- **T09**: tetap seperti Fase 1.
+- Pilihan berikutnya butuh keputusan pemilik: model embedding yang lebih besar, atau router/`lookup_pasal`.

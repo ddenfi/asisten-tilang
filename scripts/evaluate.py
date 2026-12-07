@@ -72,7 +72,7 @@ def jalankan_soal(item: dict, store, tokenizer, k: int, generate=None) -> dict:
     from asisten_tilang.pipeline import ask
     from asisten_tilang.retrieval import retrieve
 
-    retrieved, result = [], None
+    retrieved, result = None, None
     try:
         retrieved = retrieve(item["question"], store, tokenizer, k)
         if generate:
@@ -81,7 +81,8 @@ def jalankan_soal(item: dict, store, tokenizer, k: int, generate=None) -> dict:
         if generate is None:  # offline (in-memory): error = bug, jangan disembunyikan
             raise
         result = error
-    return evaluate_row(item, retrieved, result)
+    row = evaluate_row(item, retrieved or [], result)
+    return row if retrieved is not None else {**row, "recall_hit": None}  # pencarian gagal: bukan MISS
 
 
 def main() -> None:

@@ -98,6 +98,9 @@ def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_"
             except UnexpectedResponse:
                 if not client.collection_exists(collection):
                     raise
+        # Qdrant Cloud menolak filter pada field tanpa index; retrieval memfilter metadata.bagian. Idempoten.
+        client.create_payload_index(collection, field_name="metadata.bagian",
+                                    field_schema=models.PayloadSchemaType.KEYWORD, wait=True)
         if sparse_embeddings is not None:
             return _hybrid_store(client, collection, embeddings, sparse_embeddings, create=False)
         return QdrantVectorStore(client=client, collection_name=collection, embedding=embeddings)
