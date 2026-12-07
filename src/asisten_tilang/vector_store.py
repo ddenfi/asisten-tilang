@@ -3,7 +3,9 @@
 Disalin dari example-asisten-hr/src/asisten_hr/vector_store.py:
 - create_vector_store() dan index_documents() tanpa perubahan
 - create_hr_vector_store() menjadi create_cloud_store() dengan parameter prefix (default "tilang_")
-- create_hybrid_store(), retrieval_views(), get_sparse_embeddings() → opsional, di luar cakupan brief
+- create_hybrid_store() dan get_sparse_embeddings() (BM25 Qdrant, fusi di Qdrant): dense saja melewatkan
+  T06 (Recall@5 4/6 → 5/6 dengan hybrid, lihat reports/evaluation/recall_fase1.md). create_cloud_store()
+  membuat koleksi hybrid bila sparse_embeddings diberikan.
 """
 from hashlib import sha256
 from urllib.parse import urlsplit
@@ -12,6 +14,8 @@ from uuid import NAMESPACE_URL, uuid5
 from .embeddings import DIMENSIONS, MODEL_NAME, check_tokens
 
 COLLECTION = "tilang_latihan"
+HYBRID_COLLECTION = "tilang_latihan_hybrid"
+SPARSE_MODEL = "Qdrant/bm25"
 
 
 def create_vector_store(embeddings):
@@ -25,7 +29,41 @@ def create_vector_store(embeddings):
     return QdrantVectorStore(client=client, collection_name=COLLECTION, embedding=embeddings)
 
 
-def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_"):
+def get_sparse_embeddings():
+    """BM25 tanpa stemmer: fastembed tidak punya stemmer Indonesia, stemmer Inggris merusak kata Indonesia."""
+    from langchain_qdrant import FastEmbedSparse
+
+    return FastEmbedSparse(model_name=SPARSE_MODEL, disable_stemmer=True)
+
+
+def _hybrid_store(client, collection, embeddings, sparse_embeddings, *, create=True):
+    """Satu point per kutipan, dua vektor bernama (dense, sparse); Qdrant yang menggabungkan peringkat."""
+    from langchain_qdrant import QdrantVectorStore, RetrievalMode
+    from qdrant_client import models
+
+    if create:
+        client.create_collection(
+            collection_name=collection,
+            vectors_config={"dense": models.VectorParams(size=DIMENSIONS, distance=models.Distance.COSINE)},
+            sparse_vectors_config={"sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)})
+    return QdrantVectorStore(client=client, collection_name=collection, embedding=embeddings,
+                             sparse_embedding=sparse_embeddings, retrieval_mode=RetrievalMode.HYBRID,
+                             vector_name="dense", sparse_vector_name="sparse")
+
+
+def create_hybrid_store(embeddings, sparse_embeddings):
+    """Koleksi hybrid (dense + BM25) di memori. Pemanggil menutup client."""
+    from qdrant_client import QdrantClient
+
+    client = QdrantClient(":memory:")
+    try:
+        return _hybrid_store(client, HYBRID_COLLECTION, embeddings, sparse_embeddings)
+    except Exception:
+        client.close()
+        raise
+
+
+def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_", sparse_embeddings=None):
     """Siapkan koleksi Qdrant Cloud untuk korpus UU. Pemanggil menutup client."""
     from langchain_qdrant import QdrantVectorStore
     from qdrant_client import QdrantClient, models
@@ -43,6 +81,8 @@ def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_"
 
     # Nama model embedding dan isi kutipan menentukan koleksi yang digunakan.
     digest = sha256(MODEL_NAME.encode())
+    if sparse_embeddings is not None:  # koleksi hybrid punya skema lain, jadi namanya juga lain
+        digest.update(SPARSE_MODEL.encode())
     for document in documents:
         digest.update(document.model_dump_json().encode())
     collection = prefix + digest.hexdigest()
@@ -50,11 +90,16 @@ def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_"
     try:
         if not client.collection_exists(collection):
             try:
-                client.create_collection(collection, models.VectorParams(
-                    size=DIMENSIONS, distance=models.Distance.COSINE))
+                if sparse_embeddings is not None:
+                    _hybrid_store(client, collection, embeddings, sparse_embeddings)
+                else:
+                    client.create_collection(collection, models.VectorParams(
+                        size=DIMENSIONS, distance=models.Distance.COSINE))
             except UnexpectedResponse:
                 if not client.collection_exists(collection):
                     raise
+        if sparse_embeddings is not None:
+            return _hybrid_store(client, collection, embeddings, sparse_embeddings, create=False)
         return QdrantVectorStore(client=client, collection_name=collection, embedding=embeddings)
     except Exception:
         client.close()

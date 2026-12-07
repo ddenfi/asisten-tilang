@@ -13,7 +13,7 @@ from asisten_tilang.generation import build_chain, make_generator
 from asisten_tilang.ingestion import build_corpus
 from asisten_tilang.pipeline import ask
 from asisten_tilang.schemas import validate_answer
-from asisten_tilang.vector_store import create_vector_store, index_documents
+from asisten_tilang.vector_store import create_hybrid_store, get_sparse_embeddings, index_documents
 
 SOAL = "Apakah penumpang sepeda motor juga wajib memakai helm?"  # T01
 
@@ -33,7 +33,7 @@ def main() -> None:
     print("Uji fiktif:", answer["status"], "|", answer["answer"], "|", answer["citation_ids"])
 
     tokenizer = get_tokenizer()
-    store = create_vector_store(get_embeddings())
+    store = create_hybrid_store(get_embeddings(), get_sparse_embeddings())
     try:
         index_documents(store, build_corpus(settings, tokenizer), tokenizer)
         result = ask(SOAL, store, tokenizer, generate, k=5)

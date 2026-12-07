@@ -94,7 +94,8 @@ def main() -> None:
     from asisten_tilang.embeddings import get_embeddings, get_tokenizer
     from asisten_tilang.generation import build_chain, make_generator
     from asisten_tilang.ingestion import build_corpus
-    from asisten_tilang.vector_store import create_cloud_store, create_vector_store, index_documents
+    from asisten_tilang.vector_store import (create_cloud_store, create_hybrid_store, get_sparse_embeddings,
+                                             index_documents)
 
     settings = load_settings(require_live=args.live)
     tokenizer = get_tokenizer()
@@ -102,11 +103,12 @@ def main() -> None:
     items = [json.loads(line) for line in REGRESSION.read_text(encoding="utf-8").splitlines() if line.strip()]
     if args.live:
         store = create_cloud_store(settings.qdrant_host, settings.qdrant_api_key, get_embeddings(), documents,
-                                   prefix=settings.collection_prefix)
+                                   prefix=settings.collection_prefix,
+                                   sparse_embeddings=get_sparse_embeddings())
         generate = make_generator(build_chain(settings.llm_model, settings.openrouter_api_key, max_tokens=2048),
                                   max_calls=settings.max_llm_calls)
     else:
-        store, generate = create_vector_store(get_embeddings()), None
+        store, generate = create_hybrid_store(get_embeddings(), get_sparse_embeddings()), None
     try:
         index_documents(store, documents, tokenizer, reuse_complete=args.live)
         rows = [jalankan_soal(item, store, tokenizer, args.k, generate) for item in items]
@@ -115,7 +117,7 @@ def main() -> None:
 
     summary = summarize(rows)
     out = ROOT / f"reports/evaluation/hasil_{date.today()}{'_live' if args.live else ''}.json"
-    out.write_text(json.dumps({"k": args.k, "live": args.live, "korpus": len(documents), "summary": summary,
+    out.write_text(json.dumps({"k": args.k, "mode": "hybrid", "live": args.live, "korpus": len(documents), "summary": summary,
                                "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{'Soal':<5} {'Tipe':<15} {'Recall':<7} {'Status':<22} {'Sitasi tepat':<13} Abstain")
     for r in rows:

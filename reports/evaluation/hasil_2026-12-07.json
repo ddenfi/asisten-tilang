@@ -1,10 +1,11 @@
 {
   "k": 5,
+  "mode": "hybrid",
   "live": false,
   "korpus": 925,
   "summary": {
     "recall": {
-      "benar": 4,
+      "benar": 5,
       "total": 7
     },
     "sitasi_valid": {
@@ -28,10 +29,10 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-106/ayat-8",
-        "llaj/pasal-106/ayat-7",
         "llaj/pasal-57/ayat-2",
         "llaj/pasal-291/ayat-1",
-        "llaj/pasal-106/ayat-2"
+        "llaj/pasal-106/ayat-7",
+        "llaj/pasal-291/ayat-2"
       ],
       "recall_hit": true
     },
@@ -42,9 +43,9 @@
       "top_ids": [
         "llaj/pasal-291/ayat-1",
         "llaj/pasal-291/ayat-2",
+        "llaj/pasal-267/ayat-4",
         "llaj/pasal-290",
-        "llaj/pasal-57/ayat-2",
-        "llaj/pasal-82/bagian-2"
+        "llaj/pasal-57/ayat-2"
       ],
       "recall_hit": true
     },
@@ -54,10 +55,10 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-57/ayat-2",
-        "llaj/pasal-106/ayat-2",
         "llaj/pasal-106/ayat-8",
-        "llaj/pasal-106/ayat-7",
-        "llaj/pasal-106/ayat-6"
+        "llaj/pasal-106/ayat-2",
+        "llaj/penjelasan/pasal-220/ayat-1",
+        "llaj/pasal-106/ayat-7"
       ],
       "recall_hit": true
     },
@@ -66,11 +67,11 @@
       "tipe_tes": "tidak_didukung",
       "answerable": false,
       "top_ids": [
-        "llaj/pasal-282",
         "llaj/pasal-176/bagian-3",
-        "llaj/pasal-85/ayat-4",
-        "llaj/pasal-288/ayat-1",
-        "llaj/pasal-280"
+        "llaj/pasal-282",
+        "llaj/pasal-179/ayat-1/bagian-2",
+        "llaj/pasal-39/ayat-3",
+        "llaj/pasal-85/ayat-4"
       ],
       "recall_hit": null
     },
@@ -80,10 +81,10 @@
       "answerable": false,
       "top_ids": [
         "llaj/pasal-1/angka-16",
+        "llaj/pasal-113/ayat-1/bagian-1",
         "llaj/pasal-124/ayat-1/bagian-2",
-        "llaj/pasal-116/ayat-2/bagian-1",
-        "llaj/pasal-267/ayat-2",
-        "llaj/penjelasan/pasal-152/ayat-1"
+        "llaj/penjelasan/pasal-53/ayat-3",
+        "llaj/pasal-116/ayat-2/bagian-1"
       ],
       "recall_hit": null
     },
@@ -93,12 +94,12 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-106/ayat-8",
+        "llaj/pasal-291/ayat-1",
         "llaj/pasal-57/ayat-2",
-        "llaj/pasal-106/ayat-7",
-        "llaj/pasal-1/angka-20",
-        "llaj/pasal-291/ayat-1"
+        "llaj/pasal-291/ayat-2",
+        "llaj/pasal-106/ayat-7"
       ],
-      "recall_hit": false
+      "recall_hit": true
     },
     {
       "id": "T07",
@@ -106,10 +107,10 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-1/angka-33",
+        "llaj/pasal-321",
         "llaj/pasal-1/angka-32",
-        "llaj/pasal-128/ayat-2",
-        "llaj/pasal-1/angka-16",
-        "llaj/pasal-1/angka-2"
+        "llaj/pasal-324",
+        "llaj/pasal-128/ayat-2"
       ],
       "recall_hit": false
     },
@@ -119,10 +120,10 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-85/ayat-2",
+        "llaj/pasal-320",
         "llaj/pasal-81/ayat-6",
-        "llaj/pasal-70/ayat-2",
-        "llaj/pasal-83/ayat-4/bagian-1",
-        "llaj/pasal-83/ayat-4/bagian-2"
+        "llaj/pasal-323",
+        "llaj/pasal-70/ayat-2"
       ],
       "recall_hit": true
     },
@@ -132,10 +133,10 @@
       "answerable": true,
       "top_ids": [
         "llaj/pasal-57/ayat-1",
+        "llaj/pasal-265/ayat-3",
         "llaj/penjelasan/pasal-48/ayat-2/bagian-6",
-        "llaj/pasal-47/ayat-1",
-        "llaj/pasal-64/ayat-1",
-        "llaj/pasal-1/angka-7"
+        "llaj/pasal-19/ayat-2/bagian-1",
+        "llaj/pasal-47/ayat-1"
       ],
       "recall_hit": false
     },
@@ -145,10 +146,10 @@
       "answerable": false,
       "top_ids": [
         "llaj/pasal-259/ayat-2",
+        "llaj/pasal-318",
         "llaj/pasal-263/ayat-1",
-        "llaj/pasal-96/ayat-1",
-        "llaj/pasal-1/angka-40",
-        "llaj/pasal-263/ayat-2"
+        "llaj/pasal-324",
+        "llaj/pasal-96/ayat-1"
       ],
       "recall_hit": null
     }

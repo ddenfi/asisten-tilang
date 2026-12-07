@@ -25,7 +25,7 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 | G1 | Process documents into searchable chunks | 3, 4 | Selesai untuk UU 22/2009 (925 chunk); chunk 2026 menunggu verifikasi |
 | G2 | Create embeddings and store/index the chunks | 5 | Selesai in-memory (925 point = 925 chunk); Qdrant Cloud menunggu key |
 | G3 | Accept a user question | 8 | kode selesai, menunggu Fase 2 |
-| G4 | Retrieve the most relevant chunks | 7 | Kode selesai; Recall@5 4/6, di bawah target |
+| G4 | Retrieve the most relevant chunks | 7 | Selesai; Recall@5 5/6 (hybrid dense + BM25) |
 | G5 | Provide the retrieved evidence to an LLM as context | 8 | kode selesai, menunggu Fase 2 |
 | G6 | Generate a grounded answer | 8 | kode selesai, menunggu Fase 2 |
 | G7 | Clearly abstain when the available evidence is insufficient | 9 | Kode selesai (retrieval kosong → abstain tanpa LLM); uji LLM menunggu Fase 2 |
@@ -37,7 +37,7 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 | 1 Choose a dataset | Bisa menjelaskan isi dataset | 2 | Selesai |
 | 2 Prepare the knowledge | Bisa inspeksi sampel chunk dan sumbernya | 3, 4, 5 | Selesai untuk UU 22/2009; data 2026 menunggu verifikasi |
 | 3 Create a question | Tahu evidence mana yang menjawab | 6 | menunggu verifikasi (`docs/verifikasi_data.md`) |
-| 4 Retrieve relevant evidence | Bisa menunjuk chunk pendukung | 7 | Kode selesai; Recall@5 4/6, di bawah target |
+| 4 Retrieve relevant evidence | Bisa menunjuk chunk pendukung | 7 | Selesai; Recall@5 5/6 (hybrid dense + BM25) |
 | 5 Generate a grounded answer | Jawaban didukung evidence | 8 | kode selesai, menunggu Fase 2 |
 | 6 Test an unsupported question | Asisten menyatakan jawaban tidak dapat ditentukan | 9 | kode selesai, menunggu Fase 2 |
 
@@ -69,7 +69,7 @@ Kolom **Tahap** merujuk ke bagian 3. Kolom **Status** diisi saat dikerjakan.
 | Documents are processed successfully | `inspect_pdf.py`: 203 halaman, 0 kosong, 326 pasal | 2 | Selesai (203 hlm., 0 kosong, 326 pasal) |
 | Documents are split into chunks | `test_ingestion.py` lolos | 3, 4 | Selesai (`test_ingestion.py` lolos) |
 | Embeddings/index are created successfully | Jumlah point di Qdrant = jumlah chunk | 5 | Selesai in-memory; Qdrant Cloud menunggu key |
-| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 | 4/6 soal (target ≥ 80%), lihat `reports/evaluation/recall_fase1.md` |
+| The query retrieves relevant chunks | Recall@5 terhadap `expected_refs` | 7 | 5/6 soal = 83% (target ≥ 80%), hybrid dense + BM25, lihat `reports/evaluation/recall_fase1.md` |
 | You inspect evidence before trusting the answer | Top-k ditampilkan sebelum jawaban (notebook) | 7, 11 | Kode selesai; notebook menunggu Fase 2 |
 | The LLM uses the retrieved context | `citation_ids` hanya dari kutipan hasil retrieval (`validate_answer`) | 8 | kode selesai, menunggu Fase 2 |
 | Sources can be traced back to the dataset | Metadata UU, pasal, ayat, halaman di setiap chunk | 3, 8 | Selesai (metadata UU, pasal, ayat, halaman di setiap chunk) |
@@ -293,8 +293,8 @@ File: `notebooks/demo_asisten_tilang.ipynb`, `README.md`
 ## 5. Di luar cakupan brief
 
 Tidak diminta brief, jadi tidak masuk tahapan. File kerangkanya tetap ada di repo dan ditandai opsional:
-kalkulator denda (`sanksi.py`), router (`router.py`), UI Gradio (`frontend/`), hybrid retrieval dan lookup pasal
-(`vector_store.py`, `retrieval.lookup_pasal`), serta test terkait (`test_router.py`, test kalkulator di `test_sanksi.py`).
+kalkulator denda (`sanksi.py`), router (`router.py`), UI Gradio (`frontend/`) dan lookup pasal
+(`retrieval.lookup_pasal`), serta test terkait (`test_router.py`, test kalkulator di `test_sanksi.py`).
 
 ## 6. Struktur folder
 
