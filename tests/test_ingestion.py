@@ -3,7 +3,8 @@ import re
 
 import pytest
 
-from asisten_tilang.ingestion import (UU22_PDF, clean_text, extract_pages, make_chunk_id, page_lines,
+from asisten_tilang.embeddings import MAX_TOKENS, get_tokenizer, token_count
+from asisten_tilang.ingestion import (UU22_PDF, build_chunks, clean_text, extract_pages, make_chunk_id, page_lines, save_chunks,
                                       parse_batang_tubuh, parse_penjelasan, split_batang_tubuh_penjelasan)
 
 
@@ -46,12 +47,6 @@ def test_make_chunk_id_formats():
     assert make_chunk_id("llaj", "106", bagian="penjelasan") == "llaj/penjelasan/pasal-106"
 
 
-def test_chunk_ids_unique():
-    pytest.skip("Tahap 3: build_chunks() menghasilkan chunk_id unik termasuk bagian Penjelasan")
-
-
-def test_no_chunk_over_token_budget():
-    pytest.skip("Tahap 3: semua kutipan <= embeddings.MAX_TOKENS")
 
 
 @pytest.fixture(scope="module")
@@ -108,3 +103,60 @@ def test_penjelasan_drops_cukup_jelas(penj):
 def test_penjelasan_strips_cukup_jelas_fragments(penj):
     u = next(u for u in penj if u["pasal"] == "106" and u["ayat"] == "5")
     assert "Cukup jelas" not in u["text"] and "tanda bukti lain yang sah" in u["text"]
+
+
+@pytest.fixture(scope="module")
+def tokenizer():
+    return get_tokenizer()
+
+
+@pytest.fixture(scope="module")
+def chunks(tokenizer):
+    return build_chunks(UU22_PDF, tokenizer)
+
+
+def test_chunk_ids_unique(chunks):
+    ids = [c.metadata["chunk_id"] for c in chunks]
+    assert len(ids) == len(set(ids))
+    assert any(i.startswith("llaj/penjelasan/") for i in ids) and "llaj/pasal-1/angka-8" in ids
+
+
+def test_no_chunk_over_token_budget(chunks, tokenizer):
+    assert max(token_count(c.page_content, tokenizer) for c in chunks) <= MAX_TOKENS
+
+
+def test_prefix_and_291_ayat_1(chunks):
+    c = next(c for c in chunks if c.metadata["chunk_id"] == "llaj/pasal-291/ayat-1")
+    assert c.page_content.startswith("UU 22/2009 Pasal 291 ayat (1): ") and "helm" in c.page_content.lower()
+    assert c.metadata["title"] == "UU 22/2009, Pasal 291 ayat (1), hlm. 133"
+    assert c.metadata["source_url"] == "UU Nomor 22 Tahun 2009.pdf#page=133"
+    assert (c.metadata["uu"], c.metadata["versi_uu"], c.metadata["bagian"]) == ("22/2009", "22/2009-asli", "batang_tubuh")
+
+
+def test_prefix_pasal_1_and_penjelasan(chunks):
+    by_id = {c.metadata["chunk_id"]: c for c in chunks}
+    assert by_id["llaj/pasal-1/angka-8"].page_content.startswith("UU 22/2009 Pasal 1 angka 8: Kendaraan Bermotor")
+    penj = next(c for i, c in by_id.items() if i.startswith("llaj/penjelasan/pasal-106/ayat-1"))
+    assert penj.page_content.startswith("Penjelasan UU 22/2009 Pasal 106 ayat (1): ")
+    assert penj.metadata["bagian"] == "penjelasan"
+
+
+def test_split_parts_repeat_prefix(chunks):
+    parts = [c for c in chunks if "/bagian-" in c.metadata["chunk_id"]]
+    assert parts
+    assert all(c.page_content.startswith(("UU 22/2009 Pasal", "Penjelasan UU 22/2009 Pasal")) for c in parts)
+    ids = {c.metadata["chunk_id"] for c in parts}
+    assert all(i[:-1] + "2" in ids for i in ids if i.endswith("/bagian-1"))  # tidak ada pecahan tunggal
+
+
+def test_no_noise_in_chunks(chunks):
+    assert not any(re.search(r"\.\s*\.\s*\.|^-\s*\d+\s*-$", c.page_content, re.M) for c in chunks)
+
+
+def test_save_chunks_jsonl(chunks, tmp_path):
+    import json
+    path = tmp_path / "chunks.jsonl"
+    save_chunks(chunks[:2], path)
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [r["chunk_id"] for r in rows] == [c.metadata["chunk_id"] for c in chunks[:2]]
+    assert rows[0]["text"] == chunks[0].page_content and rows[0]["metadata"]["uu"] == "22/2009"

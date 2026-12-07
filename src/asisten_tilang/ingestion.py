@@ -3,6 +3,7 @@
 Beda utama dengan tutor: tutor memotong per halaman dengan splitter token.
 Di sini satuan kutipan adalah pasal/ayat, karena satu pasal sering terpotong di dua halaman.
 """
+import json
 import re
 from pathlib import Path
 
@@ -20,7 +21,7 @@ BAB_RE = re.compile(r"^BAB\s+([IVXLC]+)\s*$", re.M)
 # Judul struktur: semua baris sesudahnya sampai judul berikut atau "Pasal N" adalah nama judul.
 STRUKTUR_RE = re.compile(r"^(BAB\s+[IVXLC]+|Bagian\s+Ke\w+|Paragraf\s+\d+)$")
 AYAT_PENJELASAN_RE = re.compile(r"^Ayat\s*\((\d+)\)$")
-CUKUP_JELAS_RE = re.compile(r"(?:(?:Huruf|Angka)\s+\w+\s+)*Cukup jelas\.\s*")
+CUKUP_JELAS_RE = re.compile(r"(?:\b(?:Huruf|Angka)\s+\w+\s+)*Cukup jelas\.\s*")
 AKHIR_BATANG_TUBUH = "Agar setiap orang mengetahuinya"
 AKHIR_PENJELASAN = "TAMBAHAN LEMBARAN NEGARA"
 # Di PDF UU 22/2009 judulnya berspasi: "P E N J E L A S A N" (hlm. PDF 144).
@@ -207,16 +208,71 @@ def build_sanksi_chunks(rows: list) -> list:
     raise NotImplementedError("Tahap 4")
 
 
-def build_chunks(paths: list[Path], tokenizer) -> list:
-    """Gabungkan semua langkah menjadi LangChain Document siap indeks.
+def _label(unit: dict) -> str:
+    """'Pasal 291 ayat (1)', 'Pasal 1 angka 8', atau 'Pasal 57'."""
+    if unit.get("angka"):
+        return f"Pasal {unit['pasal']} angka {unit['angka']}"
+    if unit.get("ayat"):
+        return f"Pasal {unit['pasal']} ayat ({unit['ayat']})"
+    return f"Pasal {unit['pasal']}"
 
-    TODO Tahap 3:
-    - awali page_content dengan konteks, contoh 'UU 22/2009 Pasal 291 ayat (1): ...'
-    - isi metadata: chunk_id, uu, versi_uu, bab, pasal, ayat, bagian, halaman_pdf, title, source_url
-    - kalau > 128 token (embeddings.MAX_TOKENS), pecah lagi dengan splitter dan ulangi prefix konteks
-    - buang kutipan Penjelasan yang isinya hanya 'Cukup jelas.' (ada 463 di UU 22/2009)
-    - UU 1/2026 jangan diparse dengan fungsi ini (OCR kotor, pasal bernomor Romawi):
-      pakai data/processed/uu1_2026_pasal_II.md yang dibersihkan manual
-    - pastikan semua chunk_id unik
+
+def unit_documents(units: list[dict], tokenizer, *, id_prefix: str, uu: str, versi_uu: str,
+                   pdf_name: str) -> list:
+    """Ubah unit pasal/ayat menjadi Document ber-prefix konteks; unit > 128 token dipecah menjadi /bagian-N."""
+    from langchain_core.documents import Document
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+    from .embeddings import MAX_TOKENS, token_count
+
+    documents = []
+    for u in units:
+        penjelasan = u.get("bagian") == "penjelasan"
+        awalan = "Penjelasan " if penjelasan else ""
+        prefix = f"{awalan}UU {uu} {_label(u)}: "
+        base_id = make_chunk_id(id_prefix, u["pasal"], u.get("ayat"), angka=u.get("angka"),
+                                bagian=u.get("bagian", "batang_tubuh"))
+        metadata = {"uu": uu, "versi_uu": versi_uu, "bab": u.get("bab"), "bagian_bab": u.get("bagian_bab"),
+                    "paragraf": u.get("paragraf"), "pasal": u["pasal"], "ayat": u.get("ayat"),
+                    "angka": u.get("angka"), "bagian": u.get("bagian", "batang_tubuh"),
+                    "halaman_pdf": u["halaman_pdf"],
+                    "title": f"{awalan}UU {uu}, {_label(u)}, hlm. {u['halaman_pdf']}",
+                    "source_url": f"{pdf_name}#page={u['halaman_pdf']}"}
+        pieces = [u["text"]]
+        if token_count(prefix + u["text"], tokenizer) > MAX_TOKENS:
+            # Splitter menghitung tanpa token khusus; -2 sebagai cadangan sambungan prefix.
+            splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
+                tokenizer, chunk_size=MAX_TOKENS - token_count(prefix, tokenizer) - 2, chunk_overlap=0)
+            pieces = splitter.split_text(u["text"])
+        for i, piece in enumerate(pieces, 1):
+            chunk_id = f"{base_id}/bagian-{i}" if len(pieces) > 1 else base_id
+            text = prefix + piece
+            if token_count(text, tokenizer) > MAX_TOKENS:
+                raise ValueError(f"Kutipan {chunk_id} melebihi {MAX_TOKENS} token.")
+            documents.append(Document(page_content=text, metadata={"chunk_id": chunk_id, **metadata}))
+    ids = [d.metadata["chunk_id"] for d in documents]
+    if len(ids) != len(set(ids)):
+        raise ValueError("chunk_id duplikat.")
+    return documents
+
+
+def build_chunks(pdf: Path, tokenizer) -> list:
+    """PDF UU 22/2009 → Document per pasal/ayat (batang tubuh) dan per ayat Penjelasan yang bermakna.
+
+    UU 1/2026 jangan diparse dengan fungsi ini (OCR kotor, pasal bernomor Romawi):
+    pakai data/processed/uu1_2026_pasal_II.md yang dibersihkan manual.
     """
-    raise NotImplementedError("Tahap 3")
+    body, penjelasan = split_batang_tubuh_penjelasan(page_lines(extract_pages(pdf)))
+    units = [{**u, "bagian": "batang_tubuh"} for u in parse_batang_tubuh(body)]
+    units += [{**u, "bagian": "penjelasan"} for u in parse_penjelasan(penjelasan)]
+    return unit_documents(units, tokenizer, id_prefix="llaj", uu="22/2009", versi_uu="22/2009-asli",
+                          pdf_name=Path(pdf).name)
+
+
+def save_chunks(documents, path: Path) -> None:
+    """Tulis kutipan ke JSONL {chunk_id, text, metadata} untuk inspeksi (deliverable contoh chunk)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for d in documents:
+            f.write(json.dumps({"chunk_id": d.metadata["chunk_id"], "text": d.page_content,
+                                "metadata": d.metadata}, ensure_ascii=False) + "\n")
