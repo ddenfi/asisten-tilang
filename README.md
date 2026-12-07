@@ -45,6 +45,9 @@ validasi sitasi (`citation_ids` wajib dari kutipan hasil retrieval) → jawaban 
 6. Evaluasi: `python scripts/evaluate.py` (offline, Recall@5) atau `python scripts/evaluate.py --live`.
 7. Demo lengkap 7 deliverable: [notebooks/demo_asisten_tilang.ipynb](notebooks/demo_asisten_tilang.ipynb)
    (sudah berisi output, bisa dibaca tanpa API key).
+8. UI web lokal (opsional, versi minimal): `python -m frontend.tilang`, lalu buka http://127.0.0.1:7860.
+   Butuh `.env` yang sama dengan langkah 2. Setiap pertanyaan memakai satu panggilan LLM
+   (batas per proses: `MAX_LLM_CALLS`); model gratis OpenRouter dibatasi 50 permintaan per hari.
 
 ## Hasil evaluasi (Tahap 10)
 

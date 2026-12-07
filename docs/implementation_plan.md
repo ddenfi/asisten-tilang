@@ -293,8 +293,9 @@ File: `notebooks/demo_asisten_tilang.ipynb`, `README.md`
 ## 5. Di luar cakupan brief
 
 Tidak diminta brief, jadi tidak masuk tahapan. File kerangkanya tetap ada di repo dan ditandai opsional:
-kalkulator denda (`sanksi.py`), router (`router.py`), UI Gradio (`frontend/`) dan lookup pasal
+kalkulator denda (`sanksi.py`), router (`router.py`) dan lookup pasal
 (`retrieval.lookup_pasal`), serta test terkait (`test_router.py`, test kalkulator di `test_sanksi.py`).
+UI Gradio versi minimal (`python -m frontend.tilang`, semua pertanyaan lewat RAG) dibuat atas permintaan pemilik.
 
 ## 6. Struktur folder
 
