@@ -9,7 +9,7 @@ menjawab bila bukti tidak cukup.
 | Tugas | Mini Project: Build a Simple RAG Assistant (Digital Skola) |
 | Dataset | UU 22/2009 LLAJ + UU 1/2026 Penyesuaian Pidana (Pasal II dan Lampiran untuk LLAJ). **Disetujui trainer.** |
 | Pengumpulan | Repo |
-| Stack | pypdf, MiniLM (`paraphrase-multilingual-MiniLM-L12-v2`), Qdrant, OpenRouter (`baidu/ernie-5.5-flash-preview:free`), pola kode dari `example-asisten-hr` |
+| Stack | pypdf, MiniLM (`paraphrase-multilingual-MiniLM-L12-v2`), Qdrant, OpenRouter (`nvidia/nemotron-3.5-super-vl:free`), pola kode dari `example-asisten-hr` |
 | Aturan utama brief | **Evaluasi retrieval sebelum mengevaluasi jawaban.** |
 
 ---

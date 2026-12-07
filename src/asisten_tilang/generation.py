@@ -56,7 +56,9 @@ def build_chain(model_id, api_key, prompt=None, *, max_tokens=512):
         raise ValueError("Provide a model supporting structured output and an API key.")
     model = ChatOpenAI(model=model_id, base_url="https://openrouter.ai/api/v1",
         api_key=api_key, temperature=0, timeout=30, max_retries=0,
-        max_tokens=max_tokens, extra_body={"provider": {"require_parameters": True}})
+        max_tokens=max_tokens,
+        # reasoning dimatikan: Nemotron (model reasoning) menghabiskan max_tokens untuk berpikir sebelum JSON
+        extra_body={"provider": {"require_parameters": True}, "reasoning": {"enabled": False}})
     if prompt is None:
         prompt = build_prompt()
     return prompt | model.with_structured_output(Answer, method="json_schema", strict=True)
