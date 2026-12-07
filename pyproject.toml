@@ -11,12 +11,11 @@ dependencies = [
   "langchain-core", "langchain-text-splitters", "langchain-huggingface",
   "sentence-transformers", "transformers", "langchain-qdrant", "qdrant-client",
   "langchain-openai", "pydantic>=2,<3", "gradio==6.5.1", "python-dotenv",
-  "pypdf",
+  "pypdf", "fastembed",
 ]
 
 [project.optional-dependencies]
-hybrid = ["fastembed"]
-dev = ["pytest"]
+dev = ["pytest", "nbconvert", "ipykernel"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

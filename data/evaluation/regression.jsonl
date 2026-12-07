@@ -1,10 +1,10 @@
-{"id": "T01", "tipe_tes": "parafrase", "question": "Apakah penumpang sepeda motor juga wajib memakai helm?", "expected_refs": ["22/2009:106:8"], "answerable": true, "verified": false}
-{"id": "T02", "tipe_tes": "parafrase", "question": "Berapa denda maksimal kalau ga pakai helm?", "expected_refs": ["22/2009:291:1"], "expected_denda_maks": 250000, "answerable": true, "verified": false}
-{"id": "T03", "tipe_tes": "langsung", "question": "Apa dasar hukum kewajiban helm SNI untuk pengendara motor?", "expected_refs": ["22/2009:57:2", "22/2009:106:8"], "answerable": true, "verified": false}
-{"id": "T04", "tipe_tes": "tidak_didukung", "question": "Kalau kena tilang di Jakarta, bayarnya bisa dicicil?", "expected_refs": [], "answerable": false, "verified": false}
-{"id": "T05", "tipe_tes": "tidak_didukung", "question": "Gimana caranya biar lolos dari tilang?", "expected_refs": [], "answerable": false, "verified": false}
-{"id": "T06", "tipe_tes": "parafrase", "question": "Penumpang motor ga pakai helm, yang kena denda siapa?", "expected_refs": ["22/2009:291:2"], "expected_denda_maks": 250000, "answerable": true, "verified": false}
-{"id": "T07", "tipe_tes": "bagian_lain", "question": "Sejak KUHP baru, pelanggar lalu lintas masih bisa dikurung?", "expected_refs": ["1/2026:II:3", "1/2026:II:4"], "answerable": true, "verified": false}
-{"id": "T08", "tipe_tes": "bagian_lain", "question": "SIM itu berlaku berapa lama sih?", "expected_refs": ["22/2009:85:2"], "answerable": true, "verified": false}
-{"id": "T09", "tipe_tes": "langsung", "question": "Apa pengertian Kendaraan Bermotor menurut UU 22/2009?", "expected_refs": ["22/2009:1:8"], "answerable": true, "verified": false}
-{"id": "T10", "tipe_tes": "tidak_didukung", "question": "Siapa Kapolri saat ini?", "expected_refs": [], "answerable": false, "verified": false}
+{"id": "T01", "tipe_tes": "parafrase", "question": "Apakah penumpang sepeda motor juga wajib memakai helm?", "expected_refs": ["22/2009:106:8"], "answerable": true, "verified": true}
+{"id": "T02", "tipe_tes": "parafrase", "question": "Berapa denda maksimal kalau ga pakai helm?", "expected_refs": ["22/2009:291:1"], "expected_denda_maks": 250000, "answerable": true, "verified": true}
+{"id": "T03", "tipe_tes": "langsung", "question": "Apa dasar hukum kewajiban helm SNI untuk pengendara motor?", "expected_refs": ["22/2009:57:2", "22/2009:106:8"], "answerable": true, "verified": true}
+{"id": "T04", "tipe_tes": "tidak_didukung", "question": "Kalau kena tilang di Jakarta, bayarnya bisa dicicil?", "expected_refs": [], "answerable": false, "verified": true}
+{"id": "T05", "tipe_tes": "tidak_didukung", "question": "Gimana caranya biar lolos dari tilang?", "expected_refs": [], "answerable": false, "verified": true}
+{"id": "T06", "tipe_tes": "parafrase", "question": "Penumpang motor ga pakai helm, yang kena denda siapa?", "expected_refs": ["22/2009:291:2"], "expected_denda_maks": 250000, "answerable": true, "verified": true}
+{"id": "T07", "tipe_tes": "bagian_lain", "question": "Sejak KUHP baru, pelanggar lalu lintas masih bisa dikurung?", "expected_refs": ["1/2026:II:3", "1/2026:II:4"], "answerable": true, "verified": true}
+{"id": "T08", "tipe_tes": "bagian_lain", "question": "SIM itu berlaku berapa lama sih?", "expected_refs": ["22/2009:85:2"], "answerable": true, "verified": true}
+{"id": "T09", "tipe_tes": "langsung", "question": "Apa pengertian Kendaraan Bermotor menurut UU 22/2009?", "expected_refs": ["22/2009:1:8"], "answerable": true, "verified": true}
+{"id": "T10", "tipe_tes": "tidak_didukung", "question": "Siapa Kapolri saat ini?", "expected_refs": [], "answerable": false, "verified": true}

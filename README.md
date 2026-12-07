@@ -1,47 +1,51 @@
 # Asisten Tilang
 
-Asisten RAG (Retrieval-Augmented Generation) yang menjawab pertanyaan tentang UU No. 22 Tahun 2009
-tentang Lalu Lintas dan Angkutan Jalan (UU LLAJ) berdasarkan kutipan pasal yang ditemukan, dengan sitasi
-pasal dan ayat, dan menolak menjawab bila bukti tidak cukup. Ancaman pidana yang berlaku sejak 2026
-diambil dari UU 1/2026 tentang Penyesuaian Pidana.
+Asisten tanya jawab tentang UU No. 22 Tahun 2009 tentang Lalu Lintas dan Angkutan Jalan (UU LLAJ). Jawabannya
+disusun dari kutipan pasal yang ditemukan (RAG) dan menyebut pasal serta ayatnya. Kalau kutipannya tidak cukup,
+asisten menjawab bahwa jawaban tidak dapat ditentukan dari dokumen yang tersedia. Ancaman pidana yang berlaku
+sejak 2 Januari 2026 diambil dari UU 1/2026 tentang Penyesuaian Pidana.
 
-Dibuat untuk Mini Project: Build a Simple RAG Assistant (Digital Skola).
+Dibuat untuk Mini Project Digital Skola: Build a Simple RAG Assistant.
 
-> Asisten ini menjelaskan isi undang-undang. Ini bukan konsultasi hukum.
-> Angka denda adalah ancaman maksimal; besaran akhirnya diputus hakim.
+> Asisten ini menjelaskan isi undang-undang dan tidak memberi konsultasi hukum. Angka denda adalah ancaman
+> maksimal; besaran akhirnya diputus hakim.
 
-Rencana lengkap ada di [docs/implementation_plan.md](docs/implementation_plan.md).
+Pertanyaan dicari dengan retrieval hybrid (MiniLM dan BM25 di Qdrant), lalu lima kutipan teratas dikirim ke LLM
+lewat OpenRouter (`nvidia/nemotron-3.5-super-vl:free`) bersama ancaman 2026 untuk pasal yang sama. LLM menjawab
+dalam JSON terstruktur, dan setiap ID sitasinya harus berasal dari kutipan hasil pencarian.
 
 ## Menjalankan
 
-1. Python 3.11 atau 3.12. Dari folder `asisten-tilang`:
+1. Python 3.11-3.13. Dari folder `asisten-tilang`:
    ```powershell
    python -m venv .venv
    .\.venv\Scripts\Activate.ps1
    python -m pip install -e ".[dev]"
    ```
-2. Salin `.env.example` menjadi `.env`, lalu isi `OPENROUTER_API_KEY`, `QDRANT_HOST`,
-   dan `QDRANT_API_KEY`.
-3. PDF sumber ada di `data/raw/` (lihat [data/raw/README.md](data/raw/README.md)).
-4. Cek retrieval tanpa LLM: `python scripts/try_retrieval.py`
-5. Evaluasi: `python scripts/evaluate.py` (tambah `--live` untuk menguji jawaban LLM).
-6. Demo lengkap 7 deliverable: buka [notebooks/demo_asisten_tilang.ipynb](notebooks/demo_asisten_tilang.ipynb).
+2. Salin `.env.example` menjadi `.env`, lalu isi `OPENROUTER_API_KEY`, `QDRANT_HOST`, `QDRANT_API_KEY`, dan
+   `RUN_LIVE=true`. Tanpa `RUN_LIVE=true`, skrip tidak memanggil layanan live.
+3. Cek retrieval tanpa LLM: `python scripts/try_retrieval.py` (`--dense` untuk pembanding dense saja).
+4. Uji satu jawaban LLM: `python scripts/try_generation.py`.
+5. Evaluasi: `python scripts/evaluate.py` untuk Recall@5 offline, atau `python scripts/evaluate.py --live`.
+6. Demo 7 deliverable: [notebooks/demo_asisten_tilang.ipynb](notebooks/demo_asisten_tilang.ipynb). Notebook ini
+   sudah berisi output, jadi bisa dibaca tanpa API key.
+7. UI web lokal (opsional): `python -m frontend.tilang`, lalu buka http://127.0.0.1:7860. Setiap pertanyaan
+   memakai satu panggilan LLM, dengan batas `MAX_LLM_CALLS` per proses. Model gratis OpenRouter dibatasi
+   50 permintaan per hari.
 
-## Status
+## Hasil
 
-Checklist requirement brief ada di [implementation_plan.md bagian 1](docs/implementation_plan.md).
-Demo 7 deliverable: [notebooks/demo_asisten_tilang.ipynb](notebooks/demo_asisten_tilang.ipynb).
+Recall@5 5/7, sitasi valid 10/10, sitasi tepat 5/7, abstain benar 3/3. T07 dan T09 gagal di retrieval, dan untuk
+keduanya asisten menyatakan jawaban tidak dapat ditentukan. Rinciannya ada di
+[docs/hasil_evaluasi.md](docs/hasil_evaluasi.md).
 
-| Tahap | Step brief | Status |
-|---|---|---|
-| 1 Persiapan proyek | - | belum |
-| 2 Pahami dataset | Step 1 | PDF sudah dicek manual, script belum |
-| 3 Load dan chunk UU 22/2009 | Step 2 | belum |
-| 4 Dokumen pendukung 2026 | Step 2 | draf CSV ada, 0 terverifikasi |
-| 5 Embedding dan index | Step 2 | belum |
-| 6 Pertanyaan + evidence yang diharapkan | Step 3 | draf 10 soal |
-| 7 Retrieve dan inspeksi evidence | Step 4 | belum |
-| 8 Jawaban grounded | Step 5 | belum |
-| 9 Uji pertanyaan tidak didukung | Step 6 | belum |
-| 10 Uji empat tipe pertanyaan | Bagian 4 brief | belum |
-| 11 Demo deliverables dan repo | Bagian 6 brief | kerangka notebook ada |
+## Dokumentasi
+
+| File | Isi |
+|---|---|
+| [docs/dataset.md](docs/dataset.md) | Isi dataset, file PDF sumber, hasil inspeksi, catatan ingestion |
+| [docs/data_sanksi.md](docs/data_sanksi.md) | Kolom `data/sanksi/sanksi_llaj.csv` dan baris yang punya catatan khusus |
+| [docs/verifikasi_data.md](docs/verifikasi_data.md) | Pencocokan data 2026 dan `expected_refs` dengan halaman PDF |
+| [docs/hasil_evaluasi.md](docs/hasil_evaluasi.md) | Hasil evaluasi per soal, log putaran evaluasi, status tiap tahap |
+| [docs/recall_retrieval.md](docs/recall_retrieval.md) | Recall@5 per soal, yang sudah dicoba, analisis soal yang meleset |
+| [docs/implementation_plan.md](docs/implementation_plan.md) | Checklist brief, keputusan desain, tahapan implementasi |
