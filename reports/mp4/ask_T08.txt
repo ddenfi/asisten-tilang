@@ -1,0 +1,14 @@
+Pertanyaan: SIM itu berlaku berapa lama sih?
+Top-5 kutipan:
+  0.500  llaj/pasal-85/ayat-2                       UU 22/2009 Pasal 85 ayat (2): Surat Izin Mengemudi berlaku selama 5 (lima) tahun dan dapat diperpanjang.
+  0.500  llaj/pasal-270/ayat-3                      UU 22/2009 Pasal 270 ayat (3): Dalam hal belum ada rumah penyimpanan benda sitaan negara di tempat yang bersangkutan, pe
+  0.333  llaj/pasal-81/ayat-6                       UU 22/2009 Pasal 81 ayat (6): Selain persyaratan sebagaimana dimaksud pada ayat (2), ayat (3), ayat (4), dan ayat (5), s
+  0.333  llaj/pasal-320                             UU 22/2009 Pasal 320: Peraturan pelaksanaan Undang-Undang ini harus ditetapkan paling lama 1 (satu) tahun sejak Undang-U
+  0.250  llaj/pasal-70/ayat-2                       UU 22/2009 Pasal 70 ayat (2): Surat Tanda Nomor Kendaraan Bermotor dan Tanda Nomor Kendaraan Bermotor berlaku selama 5 (
+{
+  "status": "answered",
+  "answer": "Surat Izin Mengemudi (SIM) berlaku selama 5 (lima) tahun dan dapat diperpanjang.",
+  "citation_ids": [
+    "llaj/pasal-85/ayat-2"
+  ]
+}

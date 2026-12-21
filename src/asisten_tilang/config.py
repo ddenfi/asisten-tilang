@@ -22,7 +22,8 @@ class Settings:
 
 
 def _env(name: str, default: str = "") -> str:
-    return os.getenv(name, default).strip()
+    # `docker run --env-file` tidak membuang tanda kutip seperti python-dotenv.
+    return os.getenv(name, default).strip().strip("\"'")
 
 
 def _path(name: str, default: str) -> Path:

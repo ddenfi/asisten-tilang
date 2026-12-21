@@ -14,7 +14,22 @@ Pertanyaan dicari dengan retrieval hybrid (MiniLM dan BM25 di Qdrant), lalu lima
 lewat OpenRouter (`nvidia/nemotron-3.5-super-vl:free`) bersama ancaman 2026 untuk pasal yang sama. LLM menjawab
 dalam JSON terstruktur, dan setiap ID sitasinya harus berasal dari kutipan hasil pencarian.
 
-## Menjalankan
+## Jalankan dari Docker Hub
+
+Tanpa clone repo, cukup Docker (`linux/amd64`; di Mac M-series tambahkan `--platform linux/amd64`). Index Qdrant
+sudah ada di dalam image: [ddenfi/asisten-tilang](https://hub.docker.com/r/ddenfi/asisten-tilang).
+
+```bash
+docker run --rm -p 7860:7860 -e OPENROUTER_API_KEY=sk-or-... ddenfi/asisten-tilang   # UI di http://localhost:7860
+docker run --rm -e OPENROUTER_API_KEY=sk-or-... ddenfi/asisten-tilang ask "Apakah penumpang motor wajib helm?"
+docker run --rm ddenfi/asisten-tilang eval                                           # Recall@5, tanpa key
+```
+
+Tanpa `OPENROUTER_API_KEY`, container tetap jalan dan hanya menampilkan kutipan pasal. Kalau memakai
+`--env-file .env` dari repo ini, tambahkan `-e QDRANT_HOST=` agar memakai index di dalam image. Demo dan bukti
+`docker pull` ada di [docs/demo_mp4.md](docs/demo_mp4.md).
+
+## Menjalankan dari source
 
 1. Python 3.11-3.13. Dari folder `asisten-tilang`:
    ```powershell
@@ -49,3 +64,5 @@ keduanya asisten menyatakan jawaban tidak dapat ditentukan. Rinciannya ada di
 | [docs/hasil_evaluasi.md](docs/hasil_evaluasi.md) | Hasil evaluasi per soal, log putaran evaluasi, status tiap tahap |
 | [docs/recall_retrieval.md](docs/recall_retrieval.md) | Recall@5 per soal, yang sudah dicoba, analisis soal yang meleset |
 | [docs/implementation_plan.md](docs/implementation_plan.md) | Checklist brief, keputusan desain, tahapan implementasi |
+| [docs/demo_mp4.md](docs/demo_mp4.md) | MP4: 7 deliverable Docker Hub, output dari dalam container |
+| [docs/implementation_plan_mp4.md](docs/implementation_plan_mp4.md) | MP4: keputusan dan tahapan containerisasi |

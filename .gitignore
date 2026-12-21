@@ -13,3 +13,4 @@ reports/evaluation/*
 !data/processed/chunks.jsonl
 !reports/evaluation/*.json
 !reports/evaluation/*.md
+index/

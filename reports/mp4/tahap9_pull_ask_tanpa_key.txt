@@ -1,0 +1,12 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8574.84it/s]
+Pertanyaan: Apakah penumpang sepeda motor juga wajib memakai helm?
+Top-5 kutipan:
+  1.000  llaj/pasal-106/ayat-8                      UU 22/2009 Pasal 106 ayat (8): Setiap orang yang mengemudikan Sepeda Motor dan Penumpang Sepeda Motor wajib mengenakan h
+  0.583  llaj/pasal-57/ayat-2                       UU 22/2009 Pasal 57 ayat (2): Perlengkapan sebagaimana dimaksud pada ayat (1) bagi Sepeda Motor berupa helm standar nasi
+  0.450  llaj/pasal-291/ayat-1                      UU 22/2009 Pasal 291 ayat (1): Setiap orang yang mengemudikan Sepeda Motor tidak mengenakan helm standar nasional Indone
+  0.450  sanksi2026/pasal-291/ayat-1                Ancaman pidana yang berlaku sejak 2 Januari 2026 untuk UU 22/2009 Pasal 291 ayat (1) (Pengemudi sepeda motor tidak menge
+  0.333  llaj/pasal-106/ayat-7                      UU 22/2009 Pasal 106 ayat (7): Setiap orang yang mengemudikan Kendaraan Bermotor beroda empat atau lebih yang tidak dile
+  0.200  llaj/pasal-291/ayat-2                      UU 22/2009 Pasal 291 ayat (2): Setiap orang yang mengemudikan Sepeda Motor yang membiarkan penumpangnya tidak mengenakan
+  0.200  sanksi2026/pasal-291/ayat-2                Ancaman pidana yang berlaku sejak 2 Januari 2026 untuk UU 22/2009 Pasal 291 ayat (2) (Pengemudi sepeda motor membiarkan 
+LLM tidak aktif, isi OPENROUTER_API_KEY untuk jawaban. Berikut kutipan hasil pencarian.

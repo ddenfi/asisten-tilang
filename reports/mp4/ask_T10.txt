@@ -1,0 +1,12 @@
+Pertanyaan: Siapa Kapolri saat ini?
+Top-5 kutipan:
+  0.500  llaj/pasal-259/ayat-2                      UU 22/2009 Pasal 259 ayat (2): Penyidik Kepolisian Negara Republik Indonesia di bidang Lalu Lintas dan Angkutan Jalan se
+  0.500  llaj/pasal-318                             UU 22/2009 Pasal 318: Pada saat Undang-Undang ini mulai berlaku, pendidikan dan pelatihan Pengemudi yang diselenggarakan
+  0.333  llaj/pasal-263/ayat-1                      UU 22/2009 Pasal 263 ayat (1): Penyidik Kepolisian Negara Republik Indonesia, selaku koordinator dan pengawas, melaksana
+  0.333  llaj/pasal-324                             UU 22/2009 Pasal 324: Pada saat Undang-Undang ini mulai berlaku, semua peraturan pelaksanaan Undang-Undang Nomor 14 Tahu
+  0.250  llaj/pasal-96/ayat-1                       UU 22/2009 Pasal 96 ayat (1): Menteri yang membidangi sarana dan Prasarana Lalu Lintas dan Angkutan Jalan bertanggung ja
+{
+  "status": "insufficient_evidence",
+  "answer": "Jawaban tidak dapat ditentukan dari dokumen yang tersedia.",
+  "citation_ids": []
+}

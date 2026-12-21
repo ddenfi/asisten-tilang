@@ -1,0 +1,15 @@
+Pertanyaan: Apa dasar hukum kewajiban helm SNI untuk pengendara motor?
+Top-5 kutipan:
+  0.833  llaj/pasal-57/ayat-2                       UU 22/2009 Pasal 57 ayat (2): Perlengkapan sebagaimana dimaksud pada ayat (1) bagi Sepeda Motor berupa helm standar nasi
+  0.750  llaj/pasal-106/ayat-8                      UU 22/2009 Pasal 106 ayat (8): Setiap orang yang mengemudikan Sepeda Motor dan Penumpang Sepeda Motor wajib mengenakan h
+  0.333  llaj/pasal-106/ayat-2                      UU 22/2009 Pasal 106 ayat (2): Setiap orang yang mengemudikan Kendaraan Bermotor di Jalan wajib mengutamakan keselamatan
+  0.250  llaj/penjelasan/pasal-220/ayat-1           Penjelasan UU 22/2009 Pasal 220 ayat (1): Huruf c Yang dimaksud dengan “badan hukum” adalah badan (perkumpulan dan sebag
+  0.200  llaj/pasal-106/ayat-7                      UU 22/2009 Pasal 106 ayat (7): Setiap orang yang mengemudikan Kendaraan Bermotor beroda empat atau lebih yang tidak dile
+{
+  "status": "answered",
+  "answer": "Dasar hukum kewajiban helm SNI untuk pengendara motor adalah UU 22/2009 Pasal 106 ayat (8), yang menyatakan bahwa setiap orang yang mengemudikan Sepeda Motor dan penumpangnya wajib mengenakan helm yang memenuhi standar nasional Indonesia. Pasal 57 ayat (2) UU 22/2009 juga menyebutkan perlengkapan bagi Sepeda Motor berupa helm standar nasional Indonesia.",
+  "citation_ids": [
+    "llaj/pasal-106/ayat-8",
+    "llaj/pasal-57/ayat-2"
+  ]
+}

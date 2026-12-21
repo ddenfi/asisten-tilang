@@ -1,0 +1,14 @@
+Pertanyaan: Kalo dibonceng naik motor, helmnya wajib juga ga?
+Top-5 kutipan:
+  1.000  llaj/pasal-106/ayat-8                      UU 22/2009 Pasal 106 ayat (8): Setiap orang yang mengemudikan Sepeda Motor dan Penumpang Sepeda Motor wajib mengenakan h
+  0.333  llaj/pasal-57/ayat-2                       UU 22/2009 Pasal 57 ayat (2): Perlengkapan sebagaimana dimaksud pada ayat (1) bagi Sepeda Motor berupa helm standar nasi
+  0.333  llaj/penjelasan/pasal-38/ayat-2            Penjelasan UU 22/2009 Pasal 38 ayat (2): Yang dimaksud dengan “fasilitas utama” adalah jalur keberangkatan, jalur kedata
+  0.250  llaj/pasal-106/ayat-7                      UU 22/2009 Pasal 106 ayat (7): Setiap orang yang mengemudikan Kendaraan Bermotor beroda empat atau lebih yang tidak dile
+  0.250  llaj/pasal-107/ayat-2                      UU 22/2009 Pasal 107 ayat (2): Pengemudi Sepeda Motor selain mematuhi ketentuan sebagaimana dimaksud pada ayat (1) wajib
+{
+  "status": "answered",
+  "answer": "Ya, wajib. Setiap orang yang mengemudikan Sepeda Motor dan Penumpang Sepeda Motor wajib mengenakan helm yang memenuhi standar nasional Indonesia.",
+  "citation_ids": [
+    "llaj/pasal-106/ayat-8"
+  ]
+}
