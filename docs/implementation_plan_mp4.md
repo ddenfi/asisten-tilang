@@ -81,7 +81,7 @@ dibuktikan ulang dari dalam container.
 | G2 | Accept a real user input (pertanyaan) | 3, 6 | MP3, ditambah perintah `ask` |
 | G3 | Produce a correct, grounded output | 7 | MP3, diuji ulang di container |
 | G4 | Handle the case it cannot answer (abstain) | 7 | MP3 (abstain 3/3), diuji ulang di container |
-| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Image lokal selesai (Tahap 5 sampai 7); push belum |
+| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Image di-push ke Docker Hub (Tahap 8), Overview dan verifikasi publik belum |
 
 ### 1.2 Step dan checkpoint
 
@@ -314,9 +314,9 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
 
 ### Tahap 8: Tag dan push (Step 8)
 
-- [ ] `docker login -u ddenfi` (pakai access token).
-- [ ] `docker tag asisten-tilang:dev ddenfi/asisten-tilang:0.1.0` dan `:latest`.
-- [ ] `docker push ddenfi/asisten-tilang:0.1.0` dan `:latest`.
+- [x] `docker login -u ddenfi` (pakai access token Read & Write).
+- [x] `docker tag asisten-tilang:dev ddenfi/asisten-tilang:0.1.0` dan `:latest`.
+- [x] `docker push ddenfi/asisten-tilang:0.1.0` dan `:latest`. Hasil 21 Des: digest `sha256:1948c3b5…ac59`, 960 MiB terkompresi, amd64, repo Public.
 - [ ] Tidak dikerjakan (K3 = amd64), cadangan: `docker buildx build --platform linux/amd64,linux/arm64 -t ddenfi/asisten-tilang:0.1.0 --push .`
       (build arm64 di Windows lewat emulasi QEMU, bisa 3 sampai 5x lebih lama).
 - [ ] Isi Overview repo Docker Hub: deskripsi, perintah `docker run`, tabel env, disclaimer "bukan
