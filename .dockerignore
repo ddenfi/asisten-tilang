@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.superpowers
+.gradio
+.claude
+CLAUDE.md
+notebooks
+reports
+tests
+docs
+index
+data/raw/UU Nomor 1 Tahun 2026.pdf
+data/processed/chunks.jsonl

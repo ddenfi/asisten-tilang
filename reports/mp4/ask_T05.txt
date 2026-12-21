@@ -1,0 +1,12 @@
+Pertanyaan: Gimana caranya biar lolos dari tilang?
+Top-5 kutipan:
+  0.500  llaj/pasal-1/angka-16                      UU 22/2009 Pasal 1 angka 16: Berhenti adalah keadaan Kendaraan tidak bergerak untuk sementara dan tidak ditinggalkan pen
+  0.500  llaj/pasal-113/ayat-1/bagian-1             UU 22/2009 Pasal 113 ayat (1): Pada persimpangan sebidang yang tidak dikendalikan dengan Alat Pemberi Isyarat Lalu Linta
+  0.333  llaj/pasal-124/ayat-1/bagian-2             UU 22/2009 Pasal 124 ayat (1): yang telah ditentukan atau menggunakan lajur paling kiri, kecuali saat akan mendahului at
+  0.333  llaj/penjelasan/pasal-53/ayat-3            Penjelasan UU 22/2009 Pasal 53 ayat (3): Huruf b Yang dimaksud dengan “izin dari Pemerintah” adalah izin dari kementeria
+  0.250  llaj/pasal-116/ayat-2/bagian-1             UU 22/2009 Pasal 116 ayat (2): Selain sesuai dengan Rambu Lalu Lintas sebagaimana dimaksud pada ayat (1) Pengemudi harus
+{
+  "status": "insufficient_evidence",
+  "answer": "Jawaban tidak dapat ditentukan dari dokumen yang tersedia.",
+  "citation_ids": []
+}

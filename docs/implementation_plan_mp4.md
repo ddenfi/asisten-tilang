@@ -81,19 +81,19 @@ dibuktikan ulang dari dalam container.
 | G2 | Accept a real user input (pertanyaan) | 3, 6 | MP3, ditambah perintah `ask` |
 | G3 | Produce a correct, grounded output | 7 | MP3, diuji ulang di container |
 | G4 | Handle the case it cannot answer (abstain) | 7 | MP3 (abstain 3/3), diuji ulang di container |
-| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | |
+| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Image lokal selesai (Tahap 5 sampai 7); push belum |
 
 ### 1.2 Step dan checkpoint
 
 | Step brief | Checkpoint | Tahap | Status |
 |---|---|---|---|
 | 1 Choose your case study | Option A RAG, dataset UU LLAJ | 0 | Selesai |
-| 2 Build the core pipeline | Index terbangun di image, jumlah point 955 | 3, 5 | |
-| 3 Create a test input | Soal natural dari `regression.jsonl` + 1 soal baru yang belum pernah dipakai | 7 | |
-| 4 Produce the output (top-k) | Top-5 chunk tercetak dari dalam container sebelum LLM dipanggil | 7 | |
-| 5 Grounded response | Jawaban + `citation_ids` yang semuanya ada di top-k | 7 | |
-| 6 Unsupported / edge case | Status `insufficient_evidence`, tanpa sitasi | 7 | |
-| 7 Containerize | `docker build` sukses, container jalan dan perilakunya sama dengan lokal | 4, 5, 6 | |
+| 2 Build the core pipeline | Index terbangun di image, jumlah point 955 | 3, 5 | Selesai (955 point di `/app/index`) |
+| 3 Create a test input | Soal natural dari `regression.jsonl` + 1 soal baru yang belum pernah dipakai | 7 | Selesai (`reports/mp4/ask_BARU.txt`) |
+| 4 Produce the output (top-k) | Top-5 chunk tercetak dari dalam container sebelum LLM dipanggil | 7 | Selesai (`reports/mp4/ask_*.txt`) |
+| 5 Grounded response | Jawaban + `citation_ids` yang semuanya ada di top-k | 7 | Selesai (T03, T01, BARU, T08) |
+| 6 Unsupported / edge case | Status `insufficient_evidence`, tanpa sitasi | 7 | Selesai (T05, T10) |
+| 7 Containerize | `docker build` sukses, container jalan dan perilakunya sama dengan lokal | 4, 5, 6 | Selesai (Recall@5 5/7 di container, sama dengan lokal) |
 | 8 Push & verify public | Repo Public, `docker rmi` lalu `docker pull` dari nol berhasil | 8, 9 | |
 
 ### 1.3 Empat tipe tes (semuanya dijalankan di dalam container)
@@ -113,7 +113,7 @@ dibuktikan ulang dari dalam container.
 | 1 | Case study + deskripsi dataset | `docs/demo_mp4.md`, overview repo Docker Hub | 10 |
 | 2 | Contoh output antara (top-k chunk) | Output `ask` di `docs/demo_mp4.md` | 7, 10 |
 | 3 | Satu atau lebih input tes | `docs/demo_mp4.md` | 7, 10 |
-| 4 | Output tiap input | `docs/demo_mp4.md` + `reports/mp4/*.json` | 7, 10 |
+| 4 | Output tiap input | `docs/demo_mp4.md` + `reports/mp4/ask_*.txt` | 7, 10 |
 | 5 | Minimal satu edge case yang abstain | T05/T10 + mode tanpa key | 7, 10 |
 | 6 | Link repo publik Docker Hub | README + `docs/demo_mp4.md` | 8, 10 |
 | 7 | Bukti jalan setelah fresh `docker pull` | Log terminal + screenshot di `docs/img/` | 9, 10 |
@@ -229,17 +229,18 @@ walau tag-nya dihapus belakangan.
 
 ### Tahap 1: Persiapan
 
-- [ ] Branch `fase-2` dari `main`.
-- [ ] Docker Desktop terpasang, backend WSL2: `docker version`, `docker run --rm hello-world`.
+- [x] Branch `fase-2` dari `main`.
+- [x] Docker Desktop terpasang (28.5.1, linux/amd64, 8 GB), backend WSL2: `docker version`, `docker run --rm hello-world`.
 - [ ] Akun Docker Hub. Buat **Personal Access Token** (Read & Write) untuk `docker login`, jangan pakai
       password akun.
 - [ ] Buat repo `asisten-tilang` di Docker Hub, visibility **Public**.
-- [ ] Pastikan MP3 masih hijau: `python -m pytest -q`, `python scripts/evaluate.py` (Recall@5 5/7).
+- [x] Pastikan MP3 masih hijau (62 passed, 10 skipped; Recall@5 5/7, miss T07 dan T09): `python -m pytest -q`, `python scripts/evaluate.py` (Recall@5 5/7).
       Angka ini jadi baseline untuk Tahap 7.
-- [ ] Versi referensi diambil dari `.venv/Lib/site-packages/*.dist-info` (contoh: torch 2.15.0, transformers 5.24.1,
+- [x] Versi referensi diambil dari `.venv/Lib/site-packages/*.dist-info` (contoh: torch 2.15.0, transformers 5.24.1,
       qdrant-client 1.15.1, langchain-qdrant 1.2.0, gradio 6.5.1).
-- [ ] Catatan: `.venv/pyvenv.cfg` masih menunjuk folder lama `Mini Project 3 - AI-Powered Chatbot (RAG)`.
+- [x] Catatan: `.venv/pyvenv.cfg` masih menunjuk folder lama `Mini Project 3 - AI-Powered Chatbot (RAG)`.
       Shim `pip.exe` di venv bisa gagal; pakai `python -m pip`, atau buat ulang venv kalau perintah lain error.
+      Terbukti: `pip freeze` crash dan paket editable tidak ketemu. Jalankan CLI lokal dengan `PYTHONPATH="src;."`.
 
 ### Tahap 2: Provider LLM (dilewati, K1 = OpenRouter; cadangan bila trainer mewajibkan Azure)
 
@@ -253,55 +254,62 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
 
 ### Tahap 3: Siapkan kode untuk container (Step 2, 7)
 
-- [ ] `config.py`: tidak diubah (lihat 2.5).
-- [ ] `vector_store.py`: satu fungsi `open_local_store(path, embeddings, sparse_embeddings)`:
+- [x] `config.py`: satu baris saja, `_env()` membuang tanda kutip. `docker run --env-file` meneruskan
+      `UU22_PDF="..."` apa adanya (beda dengan python-dotenv), path jadi tidak ketemu. Ditemukan di Tahap 7.
+- [x] `vector_store.py`: satu fungsi `open_local_store(path, embeddings, sparse_embeddings)`:
       `QdrantClient(path=...)` lalu `_hybrid_store(..., create=not client.collection_exists(...))`.
       `build-index` = buka store + `build_corpus` + `index_documents(reuse_complete=True)` yang sudah ada.
       Shortcut yang dicatat di kode: koleksi lokal tidak terikat hash isi korpus; korpus berubah dengan
       jumlah chunk sama tidak terdeteksi, hapus folder index lalu build ulang.
-- [ ] `src/asisten_tilang/cli.py`: subcommand `ui`, `ask`, `eval`, `build-index` + fungsi pembuka store
+- [x] `src/asisten_tilang/cli.py`: subcommand `ui`, `ask`, `eval`, `build-index` + fungsi pembuka store
       (saklar `QDRANT_HOST`). `ask` mencetak top-k (chunk_id, judul, potongan teks) **sebelum** jawaban, lalu
       JSON jawaban; tanpa `OPENROUTER_API_KEY` hanya top-k + pesan LLM tidak aktif. `eval` memakai ulang
       fungsi `scripts/evaluate.py` (folder `scripts/` ikut ke image).
-- [ ] `frontend/tilang.py`: hapus `server_name="127.0.0.1"`; pakai pembuka store dari `cli.py`; tanpa key
-      tampilkan top-k + pesan "LLM tidak aktif, isi OPENROUTER_API_KEY" (`frontend/app.py` perlu menangani
-      hasil `ask()` mode `retrieval_only`).
-- [ ] Test baru (2 saja): `open_local_store` dibuka ulang memberi jumlah point yang sama; `ask` mencetak
+- [x] `frontend/tilang.py`: hapus `server_name="127.0.0.1"`; pakai pembuka store dari `cli.py`; tanpa key
+      tampilkan top-k + pesan "LLM tidak aktif, isi OPENROUTER_API_KEY". `frontend/app.py` tidak diubah:
+      `main()` membungkus hasil `ask()` retrieval-only dengan `answer` dan `citations` kosong.
+- [x] Test baru (3 + 1): `tests/test_cli.py` (2), `test_vector_store.py::test_local_store_reopen_keeps_points`,
+      `test_config.py` tanda kutip. `open_local_store` dibuka ulang memberi jumlah point yang sama; `ask` mencetak
       top-k sebelum jawaban dan tanpa key tidak memanggil LLM.
-- [ ] Semua test lama tetap lulus.
+- [x] Semua test lama tetap lulus.
 
 ### Tahap 4: Kunci dependency
 
-- [ ] `requirements-docker.txt`: versi dari venv MP3, tanpa paket dev (pytest, nbconvert, ipykernel).
-- [ ] torch versi CPU (`torch==x.y.z+cpu` via `--extra-index-url https://download.pytorch.org/whl/cpu`).
-- [ ] Tidak ada uji venv bersih terpisah: `docker build` (Tahap 5) dan gate Recall@5 (Tahap 7) sudah
+- [x] `requirements-docker.txt`: versi dari venv MP3 (107 paket, dibaca lewat `importlib.metadata` karena `pip freeze` crash), tanpa paket dev (pytest, nbconvert, ipykernel).
+- [x] torch versi CPU: dipasang terpisah di Dockerfile, `torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`.
+- [x] Tidak ada uji venv bersih terpisah: `docker build` (Tahap 5) dan gate Recall@5 (Tahap 7) sudah
       menguji file ini.
 
 ### Tahap 5: Dockerfile dan .dockerignore (Step 7)
 
-- [ ] `.dockerignore` sesuai tabel 2.4. Baris pertama: `.env`.
-- [ ] `Dockerfile` sesuai 2.6.
-- [ ] `docker build -t asisten-tilang:dev .` sukses. Log `build-index` menunjukkan 955 point.
+- [x] `.dockerignore` sesuai tabel 2.4. Baris pertama: `.env`.
+- [x] `Dockerfile` sesuai 2.6.
+- [x] `docker build -t asisten-tilang:dev .` sukses. Log `build-index` menunjukkan 955 point.
 
 ### Tahap 6: Jalankan dan audit image lokal (Step 7)
 
-- [ ] Tanpa key: `docker run --rm -p 7860:7860 asisten-tilang:dev` → UI terbuka di
-      `http://localhost:7860`, mode retrieval-only, tidak crash.
-- [ ] Dengan key: `docker run --rm --env-file .env -p 7860:7860 asisten-tilang:dev` → jawaban + sitasi.
-- [ ] Audit rahasia sebelum push:
+- [x] Tanpa key: `docker run --rm -p 7860:7860 asisten-tilang:dev` → UI terbuka di
+      `http://localhost:7860`, mode retrieval-only, tidak crash. HTTP 200 setelah 26 detik; chat lewat API
+      mengembalikan top-k (SIM: Pasal 85 ayat 2).
+- [ ] Dengan key: `docker run --rm --env-file .env -e QDRANT_HOST= -p 7860:7860 asisten-tilang:dev` → jawaban + sitasi.
+      Jalur generasi sudah terbukti lewat `ask` (Tahap 7); UI dengan key belum dicoba manual (hemat kuota).
+      `-e QDRANT_HOST=` wajib kalau `.env` lokal berisi host Qdrant Cloud, supaya index di image yang dipakai.
+- [x] Audit rahasia sebelum push (bersih; satu-satunya hit `GPG_KEY` dari base image `python:3.11-slim`,
+      kunci publik tanda tangan rilis Python; `grep -r sk-or- /app` kosong; user `appuser`):
   - `docker run --rm --entrypoint sh asisten-tilang:dev -c "ls -la /app; test ! -f /app/.env && echo AMAN"`
   - `docker history --no-trunc asisten-tilang:dev | findstr /i "key token sk-or"` harus kosong
   - `docker run --rm --entrypoint env asisten-tilang:dev | findstr /i "KEY"` harus kosong nilainya
-- [ ] Catat ukuran image (`docker images`) dan waktu startup.
+- [x] Catat ukuran image (`docker images`) dan waktu startup: 3,52 GB (site-packages 1,8 GB, torch CPU 814 MB,
+      model 458 MB, index 4,8 MB); UI siap 26 detik; `eval` 57 detik.
 
 ### Tahap 7: Uji empat tipe dari dalam container (Step 3 sampai 6, bagian 5 brief)
 
-- [ ] `docker run --rm asisten-tilang:dev eval` → Recall@5 **harus 5/7**, sama dengan baseline MP3. Kalau
+- [x] `docker run --rm asisten-tilang:dev eval` → Recall@5 **harus 5/7** (hasil: 5/7, miss T07 dan T09, sama dengan lokal), sama dengan baseline MP3. Kalau
       beda, index lokal tidak setara dengan hybrid MP3; berhenti dan cari penyebabnya dulu.
-- [ ] `ask` untuk tiap soal di tabel 1.3. Inspeksi top-k dulu, baru nilai jawabannya.
-- [ ] Cek setiap `citation_id` ada di top-k yang tercetak.
-- [ ] Simpan output ke `reports/mp4/ask_<id>.json` dan log teks untuk `docs/demo_mp4.md`.
-- [ ] Hitung jatah: 5 sampai 6 panggilan LLM. Model `:free` dibatasi 50 permintaan/hari, jadi rekam output
+- [x] `ask` untuk tiap soal di tabel 1.3. Inspeksi top-k dulu, baru nilai jawabannya.
+- [x] Cek setiap `citation_id` ada di top-k yang tercetak (T03, T01, BARU, T08 answered; T05, T10 abstain).
+- [x] Simpan output ke `reports/mp4/ask_<id>.txt` (top-k lalu JSON jawaban, satu file per soal).
+- [x] Hitung jatah: 5 sampai 6 panggilan LLM (terpakai 6). Model `:free` dibatasi 50 permintaan/hari, jadi rekam output
       sekali dan jangan ulang-ulang demo pakai key yang sama.
 
 ### Tahap 8: Tag dan push (Step 8)
