@@ -81,7 +81,7 @@ dibuktikan ulang dari dalam container.
 | G2 | Accept a real user input (pertanyaan) | 3, 6 | MP3, ditambah perintah `ask` |
 | G3 | Produce a correct, grounded output | 7 | MP3, diuji ulang di container |
 | G4 | Handle the case it cannot answer (abstain) | 7 | MP3 (abstain 3/3), diuji ulang di container |
-| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Image di-push ke Docker Hub (Tahap 8), Overview dan verifikasi publik belum |
+| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Di-push (Tahap 8) dan lolos pull publik tanpa login (Tahap 9); Overview Docker Hub belum |
 
 ### 1.2 Step dan checkpoint
 
@@ -325,11 +325,12 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
 
 ### Tahap 9: Verifikasi publik dari nol (Step 8)
 
-- [ ] `docker logout` (membuktikan pull tidak butuh login).
-- [ ] `docker rmi ddenfi/asisten-tilang:0.1.0 ddenfi/asisten-tilang:latest asisten-tilang:dev`,
+- [x] `docker logout` (membuktikan pull tidak butuh login).
+- [x] `docker rmi ddenfi/asisten-tilang:0.1.0 ddenfi/asisten-tilang:latest asisten-tilang:dev`,
       lalu `docker images` untuk memastikan hilang.
-- [ ] `docker pull ddenfi/asisten-tilang:latest` → screenshot/log.
-- [ ] `docker run --rm --env-file .env ddenfi/asisten-tilang ask "<soal T01>"` → log.
+- [x] `docker pull ddenfi/asisten-tilang:latest` → screenshot/log. Hasil 21 Des: tanpa login, 61 detik, digest sama (`sha256:1948c3b5…ac59`).
+- [x] `docker run --rm --env-file .env -e QDRANT_HOST= ddenfi/asisten-tilang ask "<soal T01>"` → log
+      `reports/mp4/tahap9_pull_ask_T01.txt`: answered, sitasi [106/8, 291/2, sanksi2026/291/2], semua ada di top-k; 31 detik.
 - [ ] Bonus bukti terkuat: pull dari mesin lain (laptop lain, GitHub Codespaces, atau Play with Docker).
 
 ### Tahap 10: Deliverables dan dokumentasi
