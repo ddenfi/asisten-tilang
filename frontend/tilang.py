@@ -1,9 +1,10 @@
 """UI Gradio minimal (opsional, di luar cakupan brief). Jalankan dari folder asisten-tilang:
 
-    python -m frontend.tilang
+    python -m frontend.tilang        (atau: python -m asisten_tilang.cli ui)
 
 lalu buka http://127.0.0.1:7860. Pola dari example-asisten-hr/frontend/hr_policy.py: format_error()
-menerjemahkan error ke pesan pengguna, main() merangkai korpus, Qdrant Cloud hybrid, dan OpenRouter.
+menerjemahkan error ke pesan pengguna. main() memakai store dari asisten_tilang.cli (Qdrant Cloud bila
+QDRANT_HOST terisi, index lokal bila kosong) dan OpenRouter bila OPENROUTER_API_KEY terisi.
 Versi minimal: semua pertanyaan lewat RAG (router dan kalkulator denda tidak dipakai).
 """
 import os
@@ -54,39 +55,38 @@ def format_error(error) -> str:
 
 
 def main():
+    """Store dan generator dari asisten_tilang.cli: QDRANT_HOST kosong = index lokal; tanpa key = retrieval-only."""
+    from asisten_tilang.cli import LLM_MATI, make_generate, open_store
     from asisten_tilang.config import load_settings
 
     try:
-        settings = load_settings()  # butuh key Qdrant/OpenRouter dan RUN_LIVE=true; nilai key tidak dicetak
+        settings = load_settings(require_live=False)  # nilai key tidak dicetak
     except ValueError as error:
         raise SystemExit(str(error)) from error
     # Setel sebelum mengimpor SDK agar tracing dan telemetri opsional tetap nonaktif.
     os.environ.update(LANGSMITH_TRACING="false", LANGCHAIN_TRACING_V2="false",
                       GRADIO_ANALYTICS_ENABLED="False", HF_HUB_DISABLE_TELEMETRY="1")
-    from asisten_tilang.embeddings import get_embeddings, get_tokenizer
-    from asisten_tilang.generation import build_chain, make_generator
-    from asisten_tilang.ingestion import build_corpus
+    from asisten_tilang.embeddings import get_tokenizer
     from asisten_tilang.pipeline import ask
-    from asisten_tilang.vector_store import create_cloud_store, get_sparse_embeddings, index_documents
 
-    generate = make_generator(build_chain(settings.llm_model, settings.openrouter_api_key, max_tokens=2048),
-                              max_calls=settings.max_llm_calls)
     tokenizer = get_tokenizer()
-    documents = build_corpus(settings, tokenizer)
-    store = create_cloud_store(settings.qdrant_host, settings.qdrant_api_key, get_embeddings(), documents,
-                               prefix=settings.collection_prefix, sparse_embeddings=get_sparse_embeddings())
+    generate = make_generate(settings)
+    store = open_store(settings, tokenizer)
     try:
-        indexed = index_documents(store, documents, tokenizer, reuse_complete=True)
-        print(f"Qdrant Cloud siap: {indexed} kutipan, koleksi {store.collection_name[:15]}...")
-        app = build_app(partial(ask, store=store, tokenizer=tokenizer, generate=generate, k=5),
-                        title="Asisten Tilang",
+        rag = partial(ask, store=store, tokenizer=tokenizer, generate=generate, k=5)
+        if generate is None:  # render_result butuh answer dan citations; tampilkan top-k saja
+            retrieval_only = rag
+            rag = lambda question: {**retrieval_only(question), "answer": LLM_MATI, "citations": []}  # noqa: E731
+        print(f"Store siap: {store.client.count(store.collection_name).count} kutipan, "
+              f"LLM {'aktif' if generate else 'tidak aktif (retrieval-only)'}")
+        app = build_app(rag, title="Asisten Tilang",
                         description="Tanya isi UU 22/2009 (LLAJ) dan ancaman pidana yang berlaku sejak 2026. "
                         "Jawaban hanya dari kutipan pasal. Ini bukan konsultasi hukum; angka denda adalah "
                         "ancaman maksimal, besaran akhirnya diputus hakim.",
                         examples=CONTOH_PERTANYAAN, format_error=format_error,
                         insufficient_message="Jawaban tidak dapat ditentukan dari dokumen yang tersedia. "
                         "Asisten ini hanya menjawab isi UU lalu lintas berdasarkan kutipan pasal.")
-        app.launch(server_name="127.0.0.1", share=False, show_error=False)
+        app.launch(share=False, show_error=False)  # host dari GRADIO_SERVER_NAME (default 127.0.0.1)
     finally:
         store.client.close()
 

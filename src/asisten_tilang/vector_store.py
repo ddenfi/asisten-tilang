@@ -63,6 +63,23 @@ def create_hybrid_store(embeddings, sparse_embeddings):
         raise
 
 
+def open_local_store(path, embeddings, sparse_embeddings):
+    """MP4: koleksi hybrid on-disk (dibangun saat docker build, ikut di image). Pemanggil menutup client.
+
+    shortcut: nama koleksi tidak terikat hash korpus; korpus berubah dengan jumlah chunk sama tidak
+    terdeteksi oleh reuse_complete. Hapus folder index lalu build-index ulang kalau korpus diubah.
+    """
+    from qdrant_client import QdrantClient
+
+    client = QdrantClient(path=str(path))
+    try:
+        return _hybrid_store(client, HYBRID_COLLECTION, embeddings, sparse_embeddings,
+                             create=not client.collection_exists(HYBRID_COLLECTION))
+    except Exception:
+        client.close()
+        raise
+
+
 def create_cloud_store(host, api_key, embeddings, documents, *, prefix="tilang_", sparse_embeddings=None):
     """Siapkan koleksi Qdrant Cloud untuk korpus UU. Pemanggil menutup client."""
     from langchain_qdrant import QdrantVectorStore
