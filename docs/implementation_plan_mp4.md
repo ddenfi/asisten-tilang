@@ -81,7 +81,7 @@ dibuktikan ulang dari dalam container.
 | G2 | Accept a real user input (pertanyaan) | 3, 6 | MP3, ditambah perintah `ask` |
 | G3 | Produce a correct, grounded output | 7 | MP3, diuji ulang di container |
 | G4 | Handle the case it cannot answer (abstain) | 7 | MP3 (abstain 3/3), diuji ulang di container |
-| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Di-push (Tahap 8) dan lolos pull publik tanpa login (Tahap 9); Overview Docker Hub belum |
+| G5 | Package into a Docker image and push to public Docker Hub | 5, 8, 9 | Selesai: di-push (Tahap 8), lolos pull publik tanpa login (Tahap 9), deliverable di `docs/demo_mp4.md` |
 
 ### 1.2 Step dan checkpoint
 
@@ -94,7 +94,7 @@ dibuktikan ulang dari dalam container.
 | 5 Grounded response | Jawaban + `citation_ids` yang semuanya ada di top-k | 7 | Selesai (T03, T01, BARU, T08) |
 | 6 Unsupported / edge case | Status `insufficient_evidence`, tanpa sitasi | 7 | Selesai (T05, T10) |
 | 7 Containerize | `docker build` sukses, container jalan dan perilakunya sama dengan lokal | 4, 5, 6 | Selesai (Recall@5 5/7 di container, sama dengan lokal) |
-| 8 Push & verify public | Repo Public, `docker rmi` lalu `docker pull` dari nol berhasil | 8, 9 | |
+| 8 Push & verify public | Repo Public, `docker rmi` lalu `docker pull` dari nol berhasil | 8, 9 | Selesai (`reports/mp4/tahap9_*.txt`, `docs/img/`) |
 
 ### 1.3 Empat tipe tes (semuanya dijalankan di dalam container)
 
@@ -231,9 +231,9 @@ walau tag-nya dihapus belakangan.
 
 - [x] Branch `fase-2` dari `main`.
 - [x] Docker Desktop terpasang (28.5.1, linux/amd64, 8 GB), backend WSL2: `docker version`, `docker run --rm hello-world`.
-- [ ] Akun Docker Hub. Buat **Personal Access Token** (Read & Write) untuk `docker login`, jangan pakai
+- [x] Akun Docker Hub. Buat **Personal Access Token** (Read & Write) untuk `docker login`, jangan pakai
       password akun.
-- [ ] Buat repo `asisten-tilang` di Docker Hub, visibility **Public**.
+- [x] Buat repo `asisten-tilang` di Docker Hub, visibility **Public**.
 - [x] Pastikan MP3 masih hijau (62 passed, 10 skipped; Recall@5 5/7, miss T07 dan T09): `python -m pytest -q`, `python scripts/evaluate.py` (Recall@5 5/7).
       Angka ini jadi baseline untuk Tahap 7.
 - [x] Versi referensi diambil dari `.venv/Lib/site-packages/*.dist-info` (contoh: torch 2.15.0, transformers 5.24.1,
@@ -291,7 +291,9 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
 - [x] Tanpa key: `docker run --rm -p 7860:7860 asisten-tilang:dev` → UI terbuka di
       `http://localhost:7860`, mode retrieval-only, tidak crash. HTTP 200 setelah 26 detik; chat lewat API
       mengembalikan top-k (SIM: Pasal 85 ayat 2).
-- [ ] Dengan key: `docker run --rm --env-file .env -e QDRANT_HOST= -p 7860:7860 asisten-tilang:dev` → jawaban + sitasi.
+- [x] Dengan key: `docker run --rm --env-file .env -e QDRANT_HOST= -p 7860:7860 asisten-tilang:dev` → jawaban + sitasi.
+      Diuji 21 Des pada image hasil pull: "Berapa denda maksimal kalau ga pakai helm?" → Rp250.000, sitasi 291/1 +
+      sanksi2026/291/1 (`docs/img/ui_docker_pull.png`).
       Jalur generasi sudah terbukti lewat `ask` (Tahap 7); UI dengan key belum dicoba manual (hemat kuota).
       `-e QDRANT_HOST=` wajib kalau `.env` lokal berisi host Qdrant Cloud, supaya index di image yang dipakai.
 - [x] Audit rahasia sebelum push (bersih; satu-satunya hit `GPG_KEY` dari base image `python:3.11-slim`,
@@ -321,7 +323,7 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
       (build arm64 di Windows lewat emulasi QEMU, bisa 3 sampai 5x lebih lama).
 - [ ] Isi Overview repo Docker Hub: deskripsi, perintah `docker run`, tabel env, disclaimer "bukan
       konsultasi hukum, denda adalah ancaman maksimal".
-- [ ] Screenshot halaman repo dengan label Public.
+- [x] Screenshot halaman repo dibuka tanpa login (bukti Public): `docs/img/dockerhub_public.png`.
 
 ### Tahap 9: Verifikasi publik dari nol (Step 8)
 
@@ -335,10 +337,10 @@ Kalau K1 = OpenRouter, tahap ini dilewati.
 
 ### Tahap 10: Deliverables dan dokumentasi
 
-- [ ] `docs/demo_mp4.md` memuat 7 deliverable sesuai tabel 1.4, berurutan.
-- [ ] `docs/img/` untuk screenshot (Docker Hub Public, pull, UI).
-- [ ] README: bagian "Jalankan dari Docker Hub" + link repo.
-- [ ] Update `CLAUDE.md` (perintah Docker, struktur baru) dan tabel status di plan ini.
+- [x] `docs/demo_mp4.md` memuat 7 deliverable sesuai tabel 1.4, berurutan.
+- [x] `docs/img/` untuk screenshot (Docker Hub Public, UI dari image hasil pull; pull dibuktikan lewat log teks).
+- [x] README: bagian "Jalankan dari Docker Hub" + link repo.
+- [x] Update `CLAUDE.md` (perintah Docker, struktur baru) dan tabel status di plan ini.
 - [ ] Merge `fase-2` ke `main` setelah semua checklist 1.5 tercentang.
 
 ---
